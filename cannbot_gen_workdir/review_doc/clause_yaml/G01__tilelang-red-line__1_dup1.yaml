@@ -1,0 +1,39 @@
+type: clause
+clause_id: '1'
+clause_title: 确保除法和余数运算不会导致除以零
+status: FAIL
+confidence: HIGH
+problem_desc: page_size 来自公开 kv.shape[1]，未被限制为正数，却直接作为 logical // page_size 与 logical
+  % page_size 的除数。公开入口可接受 page_size=0 的 KV shape；在合法构造的 其余参数下，有效 index 会执行到这两条运算，导致除零。
+code_snippet:
+  file_path: /home/s00910136/tilelang_adapt/cannbot_gen_workdir/mixed_quant_sparse_flash_mla/mixed_quant_sparse_flash_mla.py
+  start_line: 108
+  end_line: 118
+  code: "if col < T.min(index_width, length[0]):\n    T.buffer_store(batch_id, 0,\
+    \ 0)\n    for b in range(batch):\n        if row >= cu[b + 1]:\n            T.buffer_store(batch_id,\
+    \ b + 1, 0)\n\n    T.copy(indices[row, 0, col], index[0])\n    logical = index[0]\n\
+    \    logical_page = logical // page_size\n    page_offset = logical % page_size\n\
+    \    T.copy(block_table[batch_id[0], logical_page], physical[0])\n"
+evidence:
+  positive:
+  - type: 规范直接违反
+    score: 40
+    desc: 正式文件 L116-L117 直接使用动态 page_size 作为 // 和 % 的除数；L403 显示该值由 kv.shape[1] 取得，L405-L406
+      只检查 uint8 dtype 与末维 row_bytes，没有非零检查。
+  - type: 上下文防御缺失
+    score: 20
+    desc: 已检查公开入口 L481-L533、_validate_common L369-L386 与 _run_side_gather L402-L412：均未验证
+      page_size > 0。正式测试的坏输入用例 L546-L577 也未覆盖该约束。
+  - type: 可达数据流
+    score: 20
+    desc: 公开入口的 ori_kv/cmp_kv 在 L545-L569 传入 _run_side_gather；后者 L403 读取 kv.shape[1]，L429-L440
+      将其作为 page_size 传给 kernel，并在 L442 启动。有效 index 前缀由 L108 的 col 与 length 条件控制，满足该条件后即到达
+      L116-L117。
+  negative: []
+  confidence_value: 80%
+fix_suggestion: 在 Host 启动任何 kernel 前校验 ORI/CMP kv.shape[1] 为正数（并同时校验后续访存所需的 上界）；不要仅依赖测试中使用的
+  64-byte page。
+group_name: G01
+rule_file: tilelang-red-line.md
+canonical_id: tilelang-red-line/1
+submission_key: G01::tilelang-red-line/1

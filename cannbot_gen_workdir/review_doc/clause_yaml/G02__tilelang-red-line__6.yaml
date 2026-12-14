@@ -1,0 +1,60 @@
+type: clause
+clause_id: '6'
+clause_title: 需要避免数据竞争
+status: SUSPICIOUS
+confidence: LOW
+problem_desc: attention 的 online-softmax 状态在 128 线程的 T.SimtVF 内更新。m_state、l_state、alpha、tile_max
+  和 tile_sum 都是所有 lane 可访问的 UB 标量；其中 l_state[0] = l_state[0] * alpha[0] + tile_sum[0]
+  是对同一地址的非原子读改写，m_state/alpha 也被多个阶段共同读写。代码未使用 get_thread_binding 限定单一 lane，未见显式同步或原子操作。若这些普通标量语句按
+  lane 执行，多个线程会并发覆盖/累加同一状态，并影响后续 acc rescale、PV 以及最终 out/lse。设计文档第 154 行也明确要求在此类跨
+  Parallel 阶段共享 scalar state 的边界使用已核实同步原语或改为单线程持有状态。当前未能取得该版本完整 lowering 来证明编译器已将这些语句改为
+  uniform 控制代码或插入正确同步，因此需人工结合生成源码确认。
+code_snippet:
+  file_path: /home/s00910136/tilelang_adapt/cannbot_gen_workdir/mixed_quant_sparse_flash_mla/mixed_quant_sparse_flash_mla.py
+  start_line: 242
+  end_line: 262
+  code: "with T.SimtVF(threads=128):\n    T.reduce_max(scores, tile_max, dim=0, clear=True)\n\
+    \    old_m = m_state[0]\n    candidate_m = T.max(old_m, T.max(tile_max[0], 0.0))\n\
+    \    new_m = T.if_then_else(count > 0, candidate_m, old_m)\n    rescale = T.exp(old_m\
+    \ - new_m)\n    # Also covers old_m == new_m == -inf for an empty -inf-sink row.\n\
+    \    rescale = T.if_then_else(old_m == new_m, 1.0, rescale)\n    T.buffer_store(alpha,\
+    \ rescale, 0)\n    T.buffer_store(m_state, new_m, 0)\n    with T.Parallel(HEAD_DIM)\
+    \ as d:\n        T.buffer_store(acc, acc[d] * alpha[0], d)\n    with T.Parallel(TILE_N)\
+    \ as t:\n        probability = T.if_then_else(\n            t < count, T.exp(scores[t]\
+    \ - new_m), 0.0\n        )\n        T.buffer_store(scores, probability, t)\n \
+    \   T.reduce_sum(scores, tile_sum, dim=0, clear=True)\n    T.buffer_store(\n \
+    \       l_state, l_state[0] * alpha[0] + tile_sum[0], 0\n    )\n"
+evidence:
+  positive:
+  - type: 上下文防御缺失
+    score: 20
+    desc: 正式文件第 242-262 行没有 get_thread_binding/tid==0 守卫、atomic 或同步调用；第 322-326 行的初始化同样位于
+      T.SimtVF(threads=128) 内且无单 lane 条件。
+  - type: 权威目标约束
+    score: 20
+    desc: TileLang v0.1.15 的 frame.py 将 SimtVF(128) 定义为 128 个线程；其 codegen_ascend.cc
+      的 SIMT_VF 分支生成 __simt_vf__ helper 并以 dim3(thread_x,thread_y,thread_z) 调用 asc_vf_call。CANN
+      9.2《核函数（Kernel）配置》说明 asc_vf_call 按 threadNums 启动线程执行 SIMT VF 函数，且 SIMT 以线程为单位并行执行。
+  - type: 规范直接违反
+    score: 20
+    desc: 正式设计 design.md 第 154 行要求同一 SimtVF 内跨 Parallel 阶段共享 scalar state 时在阶段边界使用已核实同步原语或改写为单线程持有状态；当前源码未体现这两种显式处理。
+  negative:
+  - type: 可复现验证
+    score: -30
+    desc: 正式目录 pytest-evidence.json 记录同一 SHA256 源码的 8 个测试全部通过（8 passed，returncode=0），包含
+      C4 空行/多 batch 和非整除 width；supplemental-results.json 还记录 C6、H64 与 native 对照通过。这些结果不支持“所有
+      lane 每次都执行同一 RMW 并必然产生大规模错误”的强假设，提示可能存在未核实的 uniform 标量处理或阶段同步，但不能替代完整 lowering
+      证明。
+  - type: 权威目标约束
+    score: -20
+    desc: TileLang v0.1.15 thread_storage_sync.cc 含 ThreadSyncInserter 和基于共享存储冲突插入
+      tvm_storage_sync 的逻辑；但本次只核到通用同步框架，尚未取得当前 kernel 的 IR/生成源码，无法证明它覆盖本处全部跨阶段标量依赖。
+  confidence_value: 10%
+fix_suggestion: 先检查该 kernel 的 0.1.15 生成 CCE/IR，确认普通标量语句和 reduce 的实际 lane 语义及阶段同步。若所有
+  lane 都会执行这些语句，应将 m_state/alpha/l_state/tile_max/tile_sum 的更新以及相关标量读取放到明确的单 lane
+  控制路径，并在 Parallel 向量阶段前后加入与依赖匹配的线程同步/广播；或改用编译器明确支持的 uniform scalar、warp/block reduce
+  语义。不要用 atomic 累加替代 online-softmax 的有序状态更新。
+group_name: G02
+rule_file: tilelang-red-line.md
+canonical_id: tilelang-red-line/6
+submission_key: G02::tilelang-red-line/6

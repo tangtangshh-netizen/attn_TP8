@@ -1,0 +1,59 @@
+[rank 2] === ORI_SPARSE small start ===
+[rank 3] === ORI_SPARSE small start ===
+[rank 1] === ORI_SPARSE small start ===
+[rank 0] === ORI_SPARSE small start ===
+[rank 5] === ORI_SPARSE small start ===
+[rank 6] === ORI_SPARSE small start ===
+[rank 4] === ORI_SPARSE small start ===
+[rank 7] === ORI_SPARSE small start ===
+[n1=8 shard=7 mode=ORI_SPARSE] fdUsedVecNum=0 max_abs=0 meta=165.0ms comp=4990.7ms
+[n1=8 shard=0 mode=ORI_SPARSE] fdUsedVecNum=0 max_abs=0 meta=164.9ms comp=5021.1ms
+[n1=8 shard=2 mode=ORI_SPARSE] fdUsedVecNum=0 max_abs=0 meta=160.7ms comp=5084.6ms
+[n1=8 shard=5 mode=ORI_SPARSE] fdUsedVecNum=0 max_abs=0.000244141 meta=168.5ms comp=5084.4ms
+[n1=8 shard=4 mode=ORI_SPARSE] fdUsedVecNum=0 max_abs=0 meta=157.4ms comp=5130.8ms
+[n1=8 shard=6 mode=ORI_SPARSE] fdUsedVecNum=0 max_abs=0 meta=165.0ms comp=5135.1ms
+[n1=8 shard=1 mode=ORI_SPARSE] fdUsedVecNum=0 max_abs=0 meta=179.7ms comp=5125.7ms
+[n1=8 shard=3 mode=ORI_SPARSE] fdUsedVecNum=0 max_abs=0 meta=159.2ms comp=5168.7ms
+[n1=64 shard=None mode=ORI_SPARSE] fdUsedVecNum=0 max_abs=0.000244141 meta=0.3ms comp=3548.1ms
+[rank 0] small ORI_SPARSE: inputs_identical=True shard_eq_pass=100.000% eq_max_abs=0 min_shard_golden_pass=100.000% empty_zero=True -> PASS
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)
+[rank 0] === ORI_CMP_SPARSE small start ===
+[rank 2] === ORI_CMP_SPARSE small start ===[rank 6] === ORI_CMP_SPARSE small start ===[rank 1] === ORI_CMP_SPARSE small start ===[rank 7] === ORI_CMP_SPARSE small start ===[rank 4] === ORI_CMP_SPARSE small start ===
+[rank 3] === ORI_CMP_SPARSE small start ===
+[rank 5] === ORI_CMP_SPARSE small start ===
+
+
+
+
+[n1=8 shard=0 mode=ORI_CMP_SPARSE] fdUsedVecNum=0 max_abs=0.000244141 meta=0.3ms comp=6385.7ms
+[n1=8 shard=7 mode=ORI_CMP_SPARSE] fdUsedVecNum=0 max_abs=3.72529e-09 meta=0.4ms comp=6394.9ms
+[n1=8 shard=5 mode=ORI_CMP_SPARSE] fdUsedVecNum=0 max_abs=0 meta=0.3ms comp=6466.5ms
+[n1=8 shard=1 mode=ORI_CMP_SPARSE] fdUsedVecNum=0 max_abs=0 meta=0.3ms comp=6474.7ms
+[n1=8 shard=4 mode=ORI_CMP_SPARSE] fdUsedVecNum=0 max_abs=0.00012207 meta=0.3ms comp=6484.9ms
+[n1=8 shard=2 mode=ORI_CMP_SPARSE] fdUsedVecNum=0 max_abs=0 meta=0.3ms comp=6531.0ms
+[n1=8 shard=3 mode=ORI_CMP_SPARSE] fdUsedVecNum=0 max_abs=0 meta=0.3ms comp=6546.2ms
+[n1=8 shard=6 mode=ORI_CMP_SPARSE] fdUsedVecNum=0 max_abs=0.000244141 meta=0.4ms comp=6564.7ms
+[n1=64 shard=None mode=ORI_CMP_SPARSE] fdUsedVecNum=0 max_abs=0.000244141 meta=0.3ms comp=4504.0ms
+[rank 0] small ORI_CMP_SPARSE: inputs_identical=True shard_eq_pass=100.000% eq_max_abs=0 min_shard_golden_pass=100.000% empty_zero=True -> PASS
+[rank 0] === ORI_CMP_SPARSE fd start ===
+[rank 3] === ORI_CMP_SPARSE fd start ===[rank 5] === ORI_CMP_SPARSE fd start ===
+[rank 4] === ORI_CMP_SPARSE fd start ===
+[rank 2] === ORI_CMP_SPARSE fd start ===[rank 7] === ORI_CMP_SPARSE fd start ===
+[rank 6] === ORI_CMP_SPARSE fd start ===
+[rank 1] === ORI_CMP_SPARSE fd start ===
+
+
+[n1=8 shard=5 mode=ORI_CMP_SPARSE] fdUsedVecNum=44 max_abs=0.000488281 meta=0.4ms comp=1.7ms
+[n1=8 shard=6 mode=ORI_CMP_SPARSE] fdUsedVecNum=44 max_abs=0.000488281 meta=0.4ms comp=1.7ms
+[n1=8 shard=2 mode=ORI_CMP_SPARSE] fdUsedVecNum=44 max_abs=0.000488281 meta=0.4ms comp=1.9ms
+[n1=8 shard=3 mode=ORI_CMP_SPARSE] fdUsedVecNum=44 max_abs=0.000488281 meta=0.3ms comp=1.5ms
+[n1=8 shard=7 mode=ORI_CMP_SPARSE] fdUsedVecNum=44 max_abs=0.000488281 meta=0.3ms comp=1.0ms
+[n1=8 shard=0 mode=ORI_CMP_SPARSE] fdUsedVecNum=44 max_abs=0.000488281 meta=0.4ms comp=1.0ms
+[n1=8 shard=4 mode=ORI_CMP_SPARSE] fdUsedVecNum=44 max_abs=0.000488281 meta=0.4ms comp=1.0ms
+[n1=8 shard=1 mode=ORI_CMP_SPARSE] fdUsedVecNum=44 max_abs=0.000488281 meta=0.4ms comp=1.1ms
+[n1=64 shard=None mode=ORI_CMP_SPARSE] fdUsedVecNum=44 max_abs=0.000488281 meta=0.3ms comp=1.1ms
+[rank 0] fd ORI_CMP_SPARSE: inputs_identical=True shard_eq_pass=100.000% eq_max_abs=0 min_shard_golden_pass=100.000% empty_zero=True -> PASS
+
+===== 8-RANK SUMMARY: ALL PASS (3 cases) =====
+EXIT=0

@@ -1,0 +1,55 @@
+type: clause
+clause_id: PERF-4
+clause_title: 单次搬运量和搬运次数合理
+status: SUSPICIOUS
+confidence: LOW
+problem_desc: attention 在 QK 与 PV 阶段按单个 token 复制 512 维 BF16 KV，每次 1024 字节； 每个 tile
+  的两个阶段均固定循环 128 次，短前缀、尾 tile 和空 tile 也不缩短拷贝次数。 相邻 token 在 workspace 中连续，存在按 token
+  块批量搬运并减少指令次数的优化候选； 但缺少热点 profiling、实际 UB 容量和不同块大小的对比数据，不能认定为已证实的性能缺陷。
+code_snippet:
+  file_path: /home/s00910136/tilelang_adapt/cannbot_gen_workdir/mixed_quant_sparse_flash_mla/mixed_quant_sparse_flash_mla.py
+  start_line: 214
+  end_line: 267
+  code: "with T.serial(tile_count) as tile_id:\n    start = tile_id * TILE_N\n   \
+    \ count = T.max(0, T.min(TILE_N, length[0] - start))\n    with T.SimtVF(threads=128):\n\
+    \        with T.Parallel(TILE_N) as t:\n            T.buffer_store(scores, -T.infinity(\"\
+    float32\"), t)\n\n    with T.serial(TILE_N) as t:\n        T.evaluate(T.copy(kv[row,\
+    \ base + start + t, :], k_ub))\n        with T.SimtVF(threads=128):\n        \
+    \    with T.Parallel(HEAD_DIM) as d:\n                T.buffer_store(\n      \
+    \              product,\n                    T.cast(q_ub[d], \"float32\")\n  \
+    \                  * T.cast(k_ub[d], \"float32\"),\n                    d,\n \
+    \               )\n            T.reduce_sum(product, dot, dim=0, clear=True)\n\
+    \            T.buffer_store(\n                scores,\n                T.if_then_else(\n\
+    \                    t < count,\n                    dot[0] * softmax_scale,\n\
+    \                    -T.infinity(\"float32\"),\n                ),\n         \
+    \       t,\n            )\n\n    with T.SimtVF(threads=128):\n        T.reduce_max(scores,\
+    \ tile_max, dim=0, clear=True)\n        old_m = m_state[0]\n        candidate_m\
+    \ = T.max(old_m, T.max(tile_max[0], 0.0))\n        new_m = T.if_then_else(count\
+    \ > 0, candidate_m, old_m)\n        rescale = T.exp(old_m - new_m)\n        #\
+    \ Also covers old_m == new_m == -inf for an empty -inf-sink row.\n        rescale\
+    \ = T.if_then_else(old_m == new_m, 1.0, rescale)\n        T.buffer_store(alpha,\
+    \ rescale, 0)\n        T.buffer_store(m_state, new_m, 0)\n        with T.Parallel(HEAD_DIM)\
+    \ as d:\n            T.buffer_store(acc, acc[d] * alpha[0], d)\n        with T.Parallel(TILE_N)\
+    \ as t:\n            probability = T.if_then_else(\n                t < count,\
+    \ T.exp(scores[t] - new_m), 0.0\n            )\n            T.buffer_store(scores,\
+    \ probability, t)\n        T.reduce_sum(scores, tile_sum, dim=0, clear=True)\n\
+    \        T.buffer_store(\n            l_state, l_state[0] * alpha[0] + tile_sum[0],\
+    \ 0\n        )\n\n    # The denominator uses FP32 exp values; PV explicitly rounds\
+    \ each\n    # probability through BF16 before multiplying the BF16 KV values.\n\
+    \    with T.serial(TILE_N) as t:\n        T.evaluate(T.copy(kv[row, base + start\
+    \ + t, :], k_ub))\n"
+evidence:
+  positive:
+  - type: 可达数据流
+    score: 20
+    desc: 公开入口接受任意正 index 宽度及每行 0 到 index_width 的有效长度；L214-L222 和 L266-L267 的拷贝循环固定为
+      TILE_N=128，count 只参与计算掩码。 因此短尾和空 tile 仍会到达全部单 token 拷贝，且每 token 为连续 512 维 BF16，
+      即 1024 字节。该事实定位了可减少搬运次数的候选路径，但未证明数量级退化。
+  negative: []
+  confidence_value: 20%
+fix_suggestion: 在核实 UB 预算后，将相邻连续 K token 按适当块大小批量复制到 UB，并让 QK/PV 复用同一份数据；保留现有 padded
+  workspace、有效长度掩码和尾块边界，并用代表长度 与 shape 的同口径 profiling 验证收益。
+group_name: G10
+rule_file: tilelang-perf.md
+canonical_id: tilelang-perf/PERF-4
+submission_key: G10::tilelang-perf/PERF-4

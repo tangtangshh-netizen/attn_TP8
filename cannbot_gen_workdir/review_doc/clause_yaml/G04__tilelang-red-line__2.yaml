@@ -1,0 +1,8 @@
+type: clause
+clause_id: '2'
+clause_title: 外部数据作为索引时必须确保在范围内
+status: PASS
+group_name: G04
+rule_file: tilelang-red-line.md
+canonical_id: tilelang-red-line/2
+submission_key: G04::tilelang-red-line/2

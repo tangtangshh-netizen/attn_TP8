@@ -1,0 +1,42 @@
+type: clause
+clause_id: '8'
+clause_title: GM 内存偏移或大小必须使用足够宽的整数类型
+status: SUSPICIOUS
+confidence: LOW
+problem_desc: PA_BBND KV 的 GM 地址由 logical、logical_page、page_offset 和 physical 等 int32
+  值参与计算，代码未在 page/stride 乘法前显式扩展到 64 位。公开入口和形状声明未给出 pages、page_size、table_width 或
+  row_bytes 组合的最大范围，也未将 GM 字节偏移限制在 int32 内；当前又未取得实际安装版本的 lowering IR，因此无法排除大型合法 KV
+  pool 在 physical_page * page_size * row_bytes 或 flatten byte offset 处截断。最大 shape
+  不明确，按条例标记待确认。
+code_snippet:
+  file_path: /home/s00910136/tilelang_adapt/cannbot_gen_workdir/mixed_quant_sparse_flash_mla/mixed_quant_sparse_flash_mla.py
+  start_line: 114
+  end_line: 123
+  code: "T.copy(indices[row, 0, col], index[0])\nlogical = index[0]\nlogical_page\
+    \ = logical // page_size\npage_offset = logical % page_size\nT.copy(block_table[batch_id[0],\
+    \ logical_page], physical[0])\n\nT.copy(\n    kv[physical[0], page_offset, 0,\
+    \ 0:row_bytes],\n    raw[0:row_bytes],\n)\n"
+evidence:
+  positive:
+  - type: 上下文防御缺失
+    score: 20
+    desc: 主文件 L114-L123 直接使用 int32 index/physical/page_offset 定位 block_table 和 KV，未见地址乘法前的
+      int64 转换。_validate_common L369-L386、_run_side_gather L402-L412 和公开入口 L495-L569
+      只检查 dtype、部分 rank/shape、宽度为正及必需参数，未限制 pages、page_size、table_width 或 KV pool
+      的最大字节数；design.md L41-L55 也只声明形状语义而未给出这些轴的公开最大值。
+  - type: 可达数据流
+    score: 20
+    desc: ori_sparse_indices、ori_block_table 和 ori_kv 均为公开输入。_run_side_gather 在 L402-L412
+      后于 L442 将原 tensor 传入 kernel；有效前缀中的 index 在 L114-L118 读出 logical 和 physical，physical/page_offset
+      随即在 L120-L123 用于 kv GM 访问。对未设上界的大 physical page 数，page 索引本身可保持 int32，但 physical
+      * page_size * row_bytes 的字节偏移可超过 signed int32；尚未证明该大 shape 在实际 lowering 或设备上可执行，因此不据此判
+      FAIL。
+  negative: []
+  confidence_value: 40%
+fix_suggestion: 补充公开接口的 pages、page_size、table_width、T、K_o/K_c 最大值及最大 flatten 元素偏移和字节数，并核查实际安装
+  TileLang lowering 后这些地址表达式的 dtype。若合法输入可超过 int32，应在 physical/page_offset 与 page/row
+  stride 相乘前显式扩展为足够宽的有符号整数；若选择窄类型支持范围，则必须在全部公开入口严格限制 tensor 元素数、字节数和相关 shape，并补充边界验证。
+group_name: G03
+rule_file: tilelang-red-line.md
+canonical_id: tilelang-red-line/8
+submission_key: G03::tilelang-red-line/8

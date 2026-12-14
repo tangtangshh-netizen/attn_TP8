@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "env CLAUDE_PLUGIN_ROOT='/home/s00910136/tilelang_adapt/cannbot/plugins-official/tilelang-op-orchestrator' \"/home/s00910136/tilelang_adapt/cannbot/plugins-official/tilelang-op-orchestrator/hooks/run-hook.cmd\" session-start-tilelang",
+            "async": false
+          }
+        ]
+      }
+    ]
+  }
+}

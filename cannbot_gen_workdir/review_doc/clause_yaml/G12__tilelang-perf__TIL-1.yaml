@@ -1,0 +1,37 @@
+type: clause
+clause_id: TIL-1
+clause_title: 多核负载均衡
+status: SUSPICIOUS
+confidence: LOW
+problem_desc: attention 以 rows*heads 个一次性 program 做二维展开，小 batch/head 形状下 task 数可能少于
+  设备核数，且每个 task 串行处理全部 ORI/CMP token；当前没有同口径 profiling 证明这种并行度 不会限制小 shape 性能。pid
+  的整除/取余映射本身未发现遗漏或重复。
+code_snippet:
+  file_path: /home/s00910136/tilelang_adapt/cannbot_gen_workdir/mixed_quant_sparse_flash_mla/mixed_quant_sparse_flash_mla.py
+  start_line: 287
+  end_line: 304
+  code: "programs = rows * heads\ntotal_width = ori_width + (cmp_width if has_cmp\
+    \ else 0)\nori_tiles = (ori_width + TILE_N - 1) // TILE_N\ncmp_tiles = (cmp_width\
+    \ + TILE_N - 1) // TILE_N if has_cmp else 0\n\n@T.prim_func\ndef row_head_attention(\n\
+    \    q: T.Tensor((rows, heads, HEAD_DIM), \"bfloat16\"),\n    kv: T.Tensor((rows,\
+    \ total_width, HEAD_DIM), \"bfloat16\"),\n    ori_lengths: T.Tensor((rows, 1),\
+    \ \"int32\"),\n    cmp_lengths: T.Tensor((rows, 1), \"int32\"),\n    sinks: T.Tensor((heads,),\
+    \ \"float32\"),\n    out: T.Tensor((rows, heads, HEAD_DIM), \"bfloat16\"),\n \
+    \   lse: T.Tensor((1, rows, heads), \"float32\"),\n):\n    with T.Kernel(programs)\
+    \ as pid:\n        row = pid // heads\n        head = pid % heads\n"
+evidence:
+  positive:
+  - type: 可达数据流
+    score: 20
+    desc: 公开入口在 L495 从 q.shape 取得 rows、heads，并在 L571-L578 原样进入 attention grid；没有按核心数拆分
+      KV 或 persistent 调度。关联测试 test_mixed_quant_sparse_flash_mla.py L250-L259 的 C1
+      为 seqlen_q=2、n1=8， 因而只有 2*8=16 个 attention program；设计文档 L141 记录设备有 56 个 vector
+      core。 该事实只说明小 shape 存在核数未占满的可能，尚不足以证明性能退化。
+  negative: []
+  confidence_value: 20%
+fix_suggestion: 对 C1 等小 task 数代表 case 采集核利用率和耗时，再决定是否将 KV tile 拆分到更多 task 并增加必要的跨
+  task 归约；若 profiling 表明当前耗时可接受，则保留现有简单映射。
+group_name: G12
+rule_file: tilelang-perf.md
+canonical_id: tilelang-perf/TIL-1
+submission_key: G12::tilelang-perf/TIL-1

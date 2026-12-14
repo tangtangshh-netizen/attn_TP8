@@ -1,0 +1,44 @@
+--- baseline/experimental/metadata_python.py.orig	2026-12-11 11:37:20.145127866 +0800
++++ patched/experimental/metadata_python.py	2026-12-11 11:27:37.328111519 +0800
+@@ -205,8 +205,10 @@
+             a.metadata[base + FD_M_IDX_INDEX] = row - a.cu_q[batch]
+             a.metadata[base + FD_WORKSPACE_IDX_INDEX] = 2 * task
+             a.metadata[base + FD_WORKSPACE_NUM_INDEX] = 2
+-            a.metadata[base + FD_M_START_INDEX] = 32 * half
+-            a.metadata[base + FD_M_NUM_INDEX] = 32
++            fd_left = (a.num_heads_q + 1) // 2
++            fd_right = a.num_heads_q // 2
++            a.metadata[base + FD_M_START_INDEX] = 0 if half == 0 else fd_left
++            a.metadata[base + FD_M_NUM_INDEX] = fd_left if half == 0 else fd_right
+     a.metadata[FD_USED_VEC_NUM_WORD] = 48
+     a.metadata[FD_USED_VEC_NUM_WORD + 50] = 1
+     return 0
+@@ -438,8 +440,10 @@
+         a.metadata[base + FD_M_IDX_INDEX] = fd_row[t] - a.cu_q[fb]
+         a.metadata[base + FD_WORKSPACE_IDX_INDEX] = fd_ws[t]
+         a.metadata[base + FD_WORKSPACE_NUM_INDEX] = fd_num[t]
+-        a.metadata[base + FD_M_START_INDEX] = (j % 2) * 32
+-        a.metadata[base + FD_M_NUM_INDEX] = 32
++        fd_left = (a.num_heads_q + 1) // 2
++        fd_right = a.num_heads_q // 2
++        a.metadata[base + FD_M_START_INDEX] = 0 if (j % 2) == 0 else fd_left
++        a.metadata[base + FD_M_NUM_INDEX] = fd_left if (j % 2) == 0 else fd_right
+         j = j + 1
+     # 全局 FD 使能计数（统一 barrier 门控）：无切分时为 0，kernel 跳过 barrier+归约。
+     a.metadata[FD_USED_VEC_NUM_WORD] = 2 * num_fd
+@@ -456,6 +460,7 @@
+     support_fd=False,
+     selective_fd_72=True,
+     fd_min_saved_tiles=4,
++    num_heads_q=64,
+ ):
+     """Return 1024 Python integers; inputs are flattened host integer sequences."""
+     ori = [int(v) for v in ori_lengths]
+@@ -490,6 +495,7 @@
+         has_cmp=int(has_cmp),
+         support_fd=mode,
+         fd_min_saved_tiles=fd_min_saved_tiles,
++        num_heads_q=int(num_heads_q),
+         metadata=[0] * MQSMLA_METADATA_TOTAL_SIZE,
+     )
+     if _plan(args) != 0:

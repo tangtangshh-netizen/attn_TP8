@@ -1,0 +1,13 @@
+{
+  "brand": "CANNBot",
+  "version": "1.2.0",
+  "team": "tilelang-op-orchestrator",
+  "level": "project",
+  "tool": "claude",
+  "installed_skills": ["ascendc-env-check", "npu-arch", "tilelang-api-best-practices", "tilelang-env-check", "tilelang-op-design", "tilelang-op-develop", "tilelang-op-profiling", "tilelang-op-test-design", "tilelang-perf-optimization", "tilelang-performance-best-practices", "tilelang-programming-model-guide", "tilelang-review", "tilelang-submodule-pull"],
+  "installed_agents": ["tilelang-op-analyst.md", "tilelang-op-developer.md", "tilelang-op-perf-tuner.md", "tilelang-perf-analysis-expert.md", "tilelang-perf-impl-expert.md", "tilelang-tuning.md"],
+  "brand_dir": "/home/s00910136/tilelang_adapt/cannbot_gen_workdir/.claude",
+  "skills_dir": "/home/s00910136/tilelang_adapt/cannbot_gen_workdir/.claude/skills",
+  "agents_dir": "/home/s00910136/tilelang_adapt/cannbot_gen_workdir/.claude/agents",
+  "install_time": "2026-12-10T08:45:36Z"
+}

@@ -1,0 +1,45 @@
+type: clause
+clause_id: '2'
+clause_title: 外部数据作为索引时必须确保在范围内
+status: FAIL
+confidence: HIGH
+problem_desc: 外部 int32 sparse index 未经非负、逻辑上界或 block-table 范围检查就用于读取 block_table；读出的
+  physical page 也未经 pages 范围检查就用于 paged KV load。 越界值位于有效 length 前缀时，所有保护条件均缺失，非法 GM
+  load 发生在任何输出 mask 之前，可访问错误地址。
+code_snippet:
+  file_path: /home/s00910136/tilelang_adapt/cannbot_gen_workdir/mixed_quant_sparse_flash_mla/mixed_quant_sparse_flash_mla.py
+  start_line: 108
+  end_line: 123
+  code: "if col < T.min(index_width, length[0]):\n    T.buffer_store(batch_id, 0,\
+    \ 0)\n    for b in range(batch):\n        if row >= cu[b + 1]:\n            T.buffer_store(batch_id,\
+    \ b + 1, 0)\n\n    T.copy(indices[row, 0, col], index[0])\n    logical = index[0]\n\
+    \    logical_page = logical // page_size\n    page_offset = logical % page_size\n\
+    \    T.copy(block_table[batch_id[0], logical_page], physical[0])\n\n    T.copy(\n\
+    \        kv[physical[0], page_offset, 0, 0:row_bytes],\n        raw[0:row_bytes],\n\
+    \    )\n"
+evidence:
+  positive:
+  - type: 规范直接违反
+    score: 40
+    desc: 正式文件 L114-L118 将外部 indices 的值经除法后直接用作 block_table 索引； L118 读出的 physical
+      又在 L120-L123 直接用作 kv 第一维索引。L108 只限制列号 小于 index_width 和 length，并不限制 index 或 physical
+      的值域，也没有在 GM load 前执行 0 <= index/physical 及上界判断。
+  - type: 上下文防御缺失
+    score: 20
+    desc: _run_side_gather L402-L412 仅校验 shape/dtype；公开入口 L495-L525 仅校验 index 宽度为正并补
+      length，_validate_common L369-L386 不检查 index、length、 block_table 或 cu 的数值范围。设计
+      L47 和 L158 将有效前缀内非法 index 交由 调用方保证，但这不是已核实的 wrapper 或 kernel 防护。
+  - type: 可达数据流
+    score: 20
+    desc: ori_sparse_indices/cmp_sparse_indices 是公开入口参数，分别经 L545-L569 和 L442 传入 kernel。对任意满足
+      0 <= col < min(index_width,length[row]) 的列， L108 分支都会到达 L114-L123；公开入口未排除该路径中的负
+      index、超大 logical page 或超大 physical page。
+  negative: []
+  confidence_value: 80%
+fix_suggestion: 在 block_table 和 kv 的实际读取前分别校验 logical 对应的 page/offset、logical_page
+  与 physical page 均在范围内；无效项不得先执行越界 GM load。若由上层元数据保证， 需在全部公开入口证明并校验同一约束，同时覆盖 length
+  与 cu_seqlens_q 对访问路径的影响。
+group_name: G01
+rule_file: tilelang-red-line.md
+canonical_id: tilelang-red-line/2
+submission_key: G01::tilelang-red-line/2

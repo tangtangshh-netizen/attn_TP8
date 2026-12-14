@@ -1,0 +1,37 @@
+type: clause
+clause_id: '1.1'
+clause_title: 对除法和模运算中的除数为 0 做保护
+status: FAIL
+confidence: HIGH
+problem_desc: 公开 Tensor shape 派生的 heads 与 page_size 均未校验为正数：heads 在 attention kernel
+  中用于 pid // heads 和 pid % heads，page_size 在 gather kernel 中用于 logical // page_size
+  和 logical % page_size；零值可经公开入口到达这些除法和取模位置。
+code_snippet:
+  file_path: /home/s00910136/tilelang_adapt/cannbot_gen_workdir/mixed_quant_sparse_flash_mla/mixed_quant_sparse_flash_mla.py
+  start_line: 302
+  end_line: 304
+  code: "with T.Kernel(programs) as pid:\n    row = pid // heads\n    head = pid %\
+    \ heads\n"
+evidence:
+  positive:
+  - type: 规范直接违反
+    score: 40
+    desc: 第 303-304 行以 heads 作为 //、% 的除数，第 116-117 行以 page_size 作为 //、% 的除数； 这些变量均不是非零字面量，且除法前没有正数
+      guard。
+  - type: 上下文防御缺失
+    score: 20
+    desc: 已检查第 369-386 行 _validate_common、第 389-412 行 _run_side_gather 以及第 495-569
+      行 公开入口：q 仅校验 BF16、三维和末维 512，kv 仅校验 uint8 与行宽，ori_width/cmp_width 的正数检查不覆盖 heads
+      或 page_size，调用链中不存在等价的正数断言。
+  - type: 可达数据流
+    score: 20
+    desc: heads 直接来自公开 q.shape[1]（第 495 行），并在第 577-579 行传给 _build_attention； page_size
+      直接来自公开 ori_kv/cmp_kv 的 shape[1]（第 403 行），并在第 429-439 行传给 _build_gather。公开参数可构造零维长度且没有上游阻断。
+  negative: []
+  confidence_value: 80%
+fix_suggestion: 在公开入口或构建 kernel 前校验 heads > 0，并在 _run_side_gather 中校验 page_size >
+  0； 保持检查位于对应 kernel 构建和执行之前，同时覆盖 ORI 与 CMP 两条 gather 路径。
+group_name: G15
+rule_file: python-secure.md
+canonical_id: python-secure/1.1
+submission_key: G15::python-secure/1.1

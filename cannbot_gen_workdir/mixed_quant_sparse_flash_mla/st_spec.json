@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "operator": "mixed_quant_sparse_flash_mla_tilelang",
+  "contract_sources": [
+    {
+      "id": "tp8-spec",
+      "kind": "interface_doc",
+      "path": "design_TP_doc/mixed_quant_sparse_flash_mla_TP8_软件规格书.md",
+      "claim": "TP8 使用本地 [T,8,512] Q/O 和 [8] sinks，保持显式 sparse indices、544/320-byte KV layout、BF16 输出和既定数值公差。"
+    },
+    {
+      "id": "ds41-compute",
+      "kind": "ascend_implementation",
+      "path": "TP_adapt_outdir/patched/ops_pkg/mixed_quant_sparse_flash_mla.py",
+      "symbol": "mixed_quant_sparse_flash_mla",
+      "claim": "公开入口为 quant_mode=1、TND、PA_BBND；ORI 必需，seqused_* 仅校验形状，out/lse 由调用方分配。"
+    },
+    {
+      "id": "cpu-golden",
+      "kind": "reference",
+      "path": "ops-transformer/experimental/attention/mixed_quant_sparse_flash_mla_dsl/tests/mqsmla_golden.py",
+      "symbol": "mqsmla_cpu_benchmark",
+      "claim": "有效 token 是显式 indices 的前 topk_length 项；sinks 初始化 max、sum 初值 1、tile max clamp0、FP32 分母、BF16 probability PV、空行输出零且 LSE=sink。"
+    },
+    {
+      "id": "delivery-design",
+      "kind": "design_doc",
+      "path": "cannbot_gen_workdir/mixed_quant_sparse_flash_mla/design.md",
+      "claim": "本次范围是显式 ORI/CMP sparse 路径，不含 dense-KV、额外 mask/window/ratio 语义、梯度或性能承诺。"
+    }
+  ],
+  "requirements": [
+    {"id": "R-VALUES", "statement": "out 和 LSE 必须符合独立 CPU golden 的在线 softmax 数值语义。", "source_ids": ["cpu-golden", "tp8-spec"], "applicability": "confirmed"},
+    {"id": "R-TP8", "statement": "H=8 时只写本地 8 个 head，8 个连续分片可拼接为全局 64-head 输出。", "source_ids": ["tp8-spec"], "applicability": "confirmed"},
+    {"id": "R-LAYOUT", "statement": "支持 544-byte ORI E4M3 group32 和 320-byte CMP E2M1 group16 paged record，以及 TND cu_seqlens_q。", "source_ids": ["ds41-compute", "cpu-golden"], "applicability": "confirmed"},
+    {"id": "R-EMPTY", "statement": "ORI/CMP 长度均为零的合法空行输出精确零，LSE 精确等于 sinks（含 -inf）。", "source_ids": ["cpu-golden", "tp8-spec"], "applicability": "confirmed"},
+    {"id": "R-ABI", "statement": "保持主要 DS41 关键字、返回顺序、无 LSE 时空 tensor，以及 out/lse 可选写入语义；未支持关键字不得静默忽略。", "source_ids": ["ds41-compute", "delivery-design"], "applicability": "confirmed"},
+    {"id": "R-STATE", "statement": "kernel 不得修改 Q、sinks、KV、indices、block table、cu_seqlens_q 或 lengths。", "source_ids": ["ds41-compute", "delivery-design"], "applicability": "confirmed"}
+  ],
+  "cases": [
+    {
+      "id": "C1", "kind": "normal", "level": null, "requirement_ids": ["R-VALUES", "R-LAYOUT", "R-ABI"],
+      "inputs": {"B": 1, "T": 2, "H": 8, "K_ori": 128, "K_cmp": 0, "page": 64, "seed": 7, "ori_length": null},
+      "oracles": [{"kind": "cpu_reference", "source_id": "cpu-golden"}],
+      "assertions": ["shape", "dtype", "values", "aux_outputs", "state_changed"],
+      "status": "executed", "result": "passed", "test_nodeid": "test_mixed_quant_sparse_flash_mla.py::test_c1"
+    },
+    {
+      "id": "C2", "kind": "normal", "level": null, "requirement_ids": ["R-VALUES", "R-LAYOUT"],
+      "inputs": {"B": 1, "T": 2, "H": 8, "K_ori": 128, "K_cmp": 512, "page": 64, "seed": 7},
+      "oracles": [{"kind": "cpu_reference", "source_id": "cpu-golden"}],
+      "assertions": ["shape", "dtype", "values", "aux_outputs"],
+      "status": "executed", "result": "passed", "test_nodeid": "test_mixed_quant_sparse_flash_mla.py::test_c2"
+    },
+    {
+      "id": "C3", "kind": "boundary", "level": null, "requirement_ids": ["R-VALUES", "R-LAYOUT"],
+      "inputs": {"B": 1, "T": 32, "H": 8, "K_ori": 128, "K_cmp": 512, "page": 64, "seed": 7, "native_fd_used": 44},
+      "oracles": [{"kind": "cpu_reference", "source_id": "cpu-golden"}],
+      "assertions": ["shape", "dtype", "values", "aux_outputs"],
+      "status": "executed", "result": "passed", "test_nodeid": "test_mixed_quant_sparse_flash_mla.py::test_c3"
+    },
+    {
+      "id": "C4", "kind": "boundary", "level": null, "requirement_ids": ["R-VALUES", "R-EMPTY", "R-LAYOUT"],
+      "inputs": {"B": 2, "T": 3, "H": 8, "ori_lengths": [0, 17, 128], "cmp_lengths": [0, 37, 512], "negative_inf_sinks": true},
+      "oracles": [{"kind": "cpu_reference", "source_id": "cpu-golden"}, {"kind": "exact_expected", "source_id": "tp8-spec"}],
+      "assertions": ["values", "aux_outputs", "state_unchanged"],
+      "path_evidence": {"kind": "tail", "axis": "cmp_topk_length", "logical_size": 37, "block_size": 128, "source_id": "cpu-golden"},
+      "status": "executed", "result": "passed", "test_nodeid": "test_mixed_quant_sparse_flash_mla.py::test_c4"
+    },
+    {
+      "id": "C5", "kind": "normal", "level": null, "requirement_ids": ["R-TP8", "R-VALUES"],
+      "inputs": {"global_H": 64, "shards": 8, "local_H": 8, "T": 2, "K_ori": 128, "K_cmp": 512, "seed": 7},
+      "oracles": [{"kind": "cpu_reference", "source_id": "cpu-golden"}],
+      "assertions": ["shape", "values", "aux_outputs"],
+      "status": "executed", "result": "passed", "test_nodeid": "test_mixed_quant_sparse_flash_mla.py::test_c5"
+    },
+    {
+      "id": "WIDTH130", "kind": "boundary", "level": null, "requirement_ids": ["R-VALUES", "R-LAYOUT"],
+      "inputs": {"K_ori": 130, "padded_width": 256, "lengths": [130, 17]},
+      "oracles": [{"kind": "cpu_reference", "source_id": "cpu-golden"}],
+      "assertions": ["values", "aux_outputs"],
+      "path_evidence": {"kind": "tail", "axis": "ori_index_width", "logical_size": 130, "block_size": 128, "source_id": "delivery-design"},
+      "status": "executed", "result": "passed", "test_nodeid": "test_mixed_quant_sparse_flash_mla.py::test_nondivisible_width"
+    },
+    {
+      "id": "INVALID", "kind": "negative", "level": null, "requirement_ids": ["R-ABI"],
+      "inputs": {"bad_q_dtype": "float16", "bad_sinks": 4, "bad_metadata": 16, "missing_ori_indices": true, "quant_mode": 4, "unsupported_kwarg": "ori_win_left"},
+      "oracles": [{"kind": "exception_contract", "source_id": "ds41-compute"}],
+      "assertions": ["exception_type", "exception_message"],
+      "status": "executed", "result": "passed", "test_nodeid": "test_mixed_quant_sparse_flash_mla.py::test_invalid_input_rejected_before_launch"
+    },
+    {
+      "id": "STATE", "kind": "stateful", "level": null, "requirement_ids": ["R-ABI", "R-STATE", "R-VALUES"],
+      "inputs": {"T": 1, "H": 8, "K_ori": 128, "out_initial": 7.0, "lse_initial": 123.0},
+      "oracles": [{"kind": "cpu_reference", "source_id": "cpu-golden"}, {"kind": "exact_expected", "source_id": "ds41-compute"}],
+      "assertions": ["state_changed", "state_unchanged", "protected_storage", "values", "aux_outputs"],
+      "status": "executed", "result": "passed", "test_nodeid": "test_mixed_quant_sparse_flash_mla.py::test_out_lse_write_and_inputs_unchanged"
+    }
+  ],
+  "coverage": {
+    "functionality": {"status": "covered", "case_ids": ["C1", "C2", "C3", "C4", "C5"], "rationale": "覆盖已约定的 ORI/ORI+CMP 显式前缀、本地 head、LSE 和空行；不包含范围外 dense/mask 语义。"},
+    "precision": {"status": "covered", "case_ids": ["C1", "C2", "C3", "C4", "C5", "WIDTH130", "STATE"], "rationale": "所有数值用例使用独立 CPU golden、DS41 rtol/atol 和 LSE<1e-5，空行使用精确期望。"},
+    "boundary": {"status": "covered", "case_ids": ["C3", "C4", "WIDTH130"], "rationale": "覆盖 32 行、37/17 等部分前缀、空行、-inf sinks 和 130→256 补齐列。"},
+    "gradient": {"status": "not_applicable", "case_ids": [], "rationale": "公开 MLA 前向接口没有反向计算或梯度契约。"},
+    "state_mutation": {"status": "covered", "case_ids": ["STATE", "C4"], "rationale": "逐张量证明受保护输入不变，out/lse 被写入，空行输出为零。"},
+    "invalid_rejection": {"status": "covered", "case_ids": ["INVALID"], "rationale": "非法 dtype、shape、metadata、缺失 ORI、错误 quant_mode 和未支持关键字均检查明确异常。"},
+    "layout_interface": {"status": "covered", "case_ids": ["C1", "C2", "C4", "C5", "INVALID", "STATE"], "rationale": "覆盖 TND/PA_BBND、H=8、544/320-byte record、int32 metadata/indices/lengths、out/lse 和返回 shape。"},
+    "backend_branch": {"status": "covered", "case_ids": ["C1", "C2", "C3", "C4", "C5", "WIDTH130", "STATE"], "rationale": "全部通过实际 TileLang gather/dequant 与 attention kernel 在 Ascend950PR 上执行，而非 CPU 替代实现。"},
+    "randomness": {"status": "not_applicable", "case_ids": [], "rationale": "算子执行是确定性的；测试输入由固定 seed 生成，没有随机算子分布或运行时随机状态契约。"},
+    "execution_evidence": {"status": "covered", "case_ids": ["C1", "C2", "C3", "C4", "C5", "WIDTH130", "INVALID", "STATE"], "rationale": "8 个 nodeid 已在同一容器、单卡 NPU0、TILELANG_DEFAULT_TARGET=ascend 下实际执行并全部通过。"}
+  }
+}

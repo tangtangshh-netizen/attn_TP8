@@ -1,0 +1,35 @@
+{
+  "_comment": "PROPOSED TP8 profile for mixed_quant_sparse_flash_mla (DS41). NOT a verified build input: the real DS41 default profile schema is absent from this workspace (only the installed wheel is present; DS41 source repo + run-build.sh are missing). This proposal is grounded in (1) the real installed variant.json descriptor fields observed under ops/_native/operators/mqsmla/variants/<sha>/variant.json, and (2) the export_mqsmla enumeration in the patched compute. Before building, copy the schema from DS41 source's existing default profile and add the head_bucket dimension; do not ship this file as-is.",
+  "operator": "mixed_quant_sparse_flash_mla",
+  "target": "dav-3510",
+  "binary_key_schema": 1,
+  "cache_format_tag": "cannbotdsl-cache-v100",
+  "toolchain": {
+    "cannbot_dsl": "0.8.2",
+    "note": "installed wheel was built with cann=9.2.T101 / bisheng 2026-10-28; rebuild must use a consistent toolchain and record SHA256 of both host torch wheel and native wheel (spec: no mixing old native + new torch)."
+  },
+  "compile_cache_key_fields": [
+    "has_cmp",
+    "has_ori_length",
+    "has_cmp_length",
+    "has_lse",
+    "addr_mode",
+    "head_bucket"
+  ],
+  "variants": [
+    { "has_cmp": true,  "has_ori_length": true,  "has_cmp_length": true,  "has_lse": true,  "addr_mode": "off", "head_bucket": 32, "tp8_vllm": false },
+    { "has_cmp": true,  "has_ori_length": true,  "has_cmp_length": true,  "has_lse": false, "addr_mode": "off", "head_bucket": 32, "tp8_vllm": true  },
+    { "has_cmp": true,  "has_ori_length": true,  "has_cmp_length": false, "has_lse": true,  "addr_mode": "off", "head_bucket": 32, "tp8_vllm": false },
+    { "has_cmp": true,  "has_ori_length": true,  "has_cmp_length": false, "has_lse": false, "addr_mode": "off", "head_bucket": 32, "tp8_vllm": true  },
+    { "has_cmp": true,  "has_ori_length": false, "has_cmp_length": true,  "has_lse": true,  "addr_mode": "off", "head_bucket": 32, "tp8_vllm": false },
+    { "has_cmp": true,  "has_ori_length": false, "has_cmp_length": true,  "has_lse": false, "addr_mode": "off", "head_bucket": 32, "tp8_vllm": true  },
+    { "has_cmp": true,  "has_ori_length": false, "has_cmp_length": false, "has_lse": true,  "addr_mode": "off", "head_bucket": 32, "tp8_vllm": false },
+    { "has_cmp": true,  "has_ori_length": false, "has_cmp_length": false, "has_lse": false, "addr_mode": "off", "head_bucket": 32, "tp8_vllm": true  },
+    { "has_cmp": false, "has_ori_length": true,  "has_cmp_length": false, "has_lse": true,  "addr_mode": "off", "head_bucket": 32, "tp8_vllm": false },
+    { "has_cmp": false, "has_ori_length": true,  "has_cmp_length": false, "has_lse": false, "addr_mode": "off", "head_bucket": 32, "tp8_vllm": true  },
+    { "has_cmp": false, "has_ori_length": false, "has_cmp_length": false, "has_lse": true,  "addr_mode": "off", "head_bucket": 32, "tp8_vllm": false },
+    { "has_cmp": false, "has_ori_length": false, "has_cmp_length": false, "has_lse": false, "addr_mode": "off", "head_bucket": 32, "tp8_vllm": true  }
+  ],
+  "build_command_blocked": "CANNBOTDSL_DS41_PROFILES=<ABSOLUTE_THIS_FILE> ./run-build.sh --group ds41   (run-build.sh not present in this environment; AOT rebuild BLOCKED)",
+  "shipped_today": "60 precompiled variants, all head_bucket=64, built from original 64-head-only source. No bucket-32 variant ships."
+}

@@ -1,0 +1,8 @@
+type: clause
+clause_id: '1.1'
+clause_title: 对除法和模运算中的除数为 0 做保护
+status: PASS
+group_name: G16
+rule_file: python-secure.md
+canonical_id: python-secure/1.1
+submission_key: G16::python-secure/1.1

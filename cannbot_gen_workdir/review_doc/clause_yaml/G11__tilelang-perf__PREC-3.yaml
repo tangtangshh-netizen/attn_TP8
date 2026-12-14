@@ -1,0 +1,8 @@
+type: clause
+clause_id: PREC-3
+clause_title: 低精度输入使用足够精度的中间累加
+status: PASS
+group_name: G11
+rule_file: tilelang-perf.md
+canonical_id: tilelang-perf/PREC-3
+submission_key: G11::tilelang-perf/PREC-3

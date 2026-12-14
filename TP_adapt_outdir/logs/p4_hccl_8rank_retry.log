@@ -1,0 +1,9 @@
+[rank 3] device=3 allreduce_ok=True value=36.0 expected=36.0 allgather=[0, 1, 2, 3, 4, 5, 6, 7] ag_ok=True
+[rank 4] device=4 allreduce_ok=True value=36.0 expected=36.0 allgather=[0, 1, 2, 3, 4, 5, 6, 7] ag_ok=True
+[rank 6] device=6 allreduce_ok=True value=36.0 expected=36.0 allgather=[0, 1, 2, 3, 4, 5, 6, 7] ag_ok=True
+[rank 7] device=7 allreduce_ok=True value=36.0 expected=36.0 allgather=[0, 1, 2, 3, 4, 5, 6, 7] ag_ok=True[rank 5] device=5 allreduce_ok=True value=36.0 expected=36.0 allgather=[0, 1, 2, 3, 4, 5, 6, 7] ag_ok=True
+
+[rank 1] device=1 allreduce_ok=True value=36.0 expected=36.0 allgather=[0, 1, 2, 3, 4, 5, 6, 7] ag_ok=True
+[rank 0] device=0 allreduce_ok=True value=36.0 expected=36.0 allgather=[0, 1, 2, 3, 4, 5, 6, 7] ag_ok=True
+[rank 2] device=2 allreduce_ok=True value=36.0 expected=36.0 allgather=[0, 1, 2, 3, 4, 5, 6, 7] ag_ok=True
+EXIT=0

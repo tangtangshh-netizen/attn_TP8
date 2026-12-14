@@ -1,0 +1,8 @@
+type: clause
+clause_id: PREC-4
+clause_title: 特殊值和数值稳定性符合接口合约
+status: PASS
+group_name: G14
+rule_file: tilelang-perf.md
+canonical_id: tilelang-perf/PREC-4
+submission_key: G14::tilelang-perf/PREC-4

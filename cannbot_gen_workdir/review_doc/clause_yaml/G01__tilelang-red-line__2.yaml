@@ -1,0 +1,45 @@
+type: clause
+clause_id: '2'
+clause_title: 外部数据作为索引时必须确保在范围内
+status: FAIL
+confidence: HIGH
+problem_desc: 有效前缀内的 ori/cmp_sparse_indices 值未经 0 <= logical < batch 内 KV token 范围检查，就用于
+  logical // page_size、block_table 第二维索引和后续 kv 页内偏移；block_table 读出的 physical 也未检查
+  0 <= physical < pages。 L108 只保护 index tensor 的列位置，不保护这些外部数值，非法值可先触发越界 table/KV 访问。
+code_snippet:
+  file_path: /home/s00910136/tilelang_adapt/cannbot_gen_workdir/mixed_quant_sparse_flash_mla/mixed_quant_sparse_flash_mla.py
+  start_line: 108
+  end_line: 123
+  code: "if col < T.min(index_width, length[0]):\n    T.buffer_store(batch_id, 0,\
+    \ 0)\n    for b in range(batch):\n        if row >= cu[b + 1]:\n            T.buffer_store(batch_id,\
+    \ b + 1, 0)\n\n    T.copy(indices[row, 0, col], index[0])\n    logical = index[0]\n\
+    \    logical_page = logical // page_size\n    page_offset = logical % page_size\n\
+    \    T.copy(block_table[batch_id[0], logical_page], physical[0])\n\n    T.copy(\n\
+    \        kv[physical[0], page_offset, 0, 0:row_bytes],\n        raw[0:row_bytes],\n\
+    \    )\n"
+evidence:
+  positive:
+  - type: 规范直接违反
+    score: 40
+    desc: tilelang-red-line.md 条例 2 的正确示例要求在 GM load 前显式检查 0 <= index[row] < num_rows。此处
+      L114-L123 将外部 index 和 block table 值直接用于动态 GM 索引，唯一外层条件 L108 是 col 与 index_width、
+      length 的比较，并不覆盖 logical、logical_page、page_offset 或 physical 的值域。
+  - type: 上下文防御缺失
+    score: 20
+    desc: 已检查 _validate_common L369-L386、_run_side_gather L402-L412 和公开 入口 L495-L569：仅校验
+      indices/table 的 dtype、部分 rank/shape 以及 ORI/CMP 宽度为正，没有 logical 上下界、logical_page
+      < table_width、 page_offset 范围或 physical < pages 的 Host 校验；kernel 内也没有 相应分支。
+  - type: 可达数据流
+    score: 20
+    desc: 公开 ori_sparse_indices 和 ori_block_table 是调用方可提供的 int32 tensor。L496 只读取 index_width，L545-L556
+      将原 tensor 传入 gather； L114、L118 和 L120-L123 分别读取并使用其内容。将有效前缀中的 logical 设为负数或足够大的值，或将
+      physical 设为越界值，即可到达这些访问。
+  negative: []
+  confidence_value: 80%
+fix_suggestion: 在任何 block_table/KV GM load 前，对有效前缀内的 logical 校验非负且小于该 batch 的逻辑 KV
+  容量，并校验 logical_page < table_width、page_offset 合法； 对 table 读出的 physical 校验 0 <= physical
+  < pages。若非法 index 按契约 必须拒绝，应在 Host 或 kernel 的受保护路径中显式处理，不能仅依赖调用方注释。
+group_name: G01
+rule_file: tilelang-red-line.md
+canonical_id: tilelang-red-line/2
+submission_key: G01::tilelang-red-line/2

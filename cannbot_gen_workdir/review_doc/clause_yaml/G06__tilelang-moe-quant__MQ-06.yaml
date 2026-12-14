@@ -1,0 +1,8 @@
+type: clause
+clause_id: MQ-06
+clause_title: Scale 计算、rounding、饱和与尾块精度正确
+status: PASS
+group_name: G06
+rule_file: tilelang-moe-quant.md
+canonical_id: tilelang-moe-quant/MQ-06
+submission_key: G06::tilelang-moe-quant/MQ-06

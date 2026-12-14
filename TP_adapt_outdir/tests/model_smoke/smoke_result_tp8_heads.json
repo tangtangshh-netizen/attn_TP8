@@ -1,0 +1,89 @@
+{
+  "tag": "tp8_heads",
+  "tp": 8,
+  "ok": true,
+  "generated": [
+    [
+      2042,
+      2042
+    ],
+    [
+      3048,
+      3048
+    ]
+  ],
+  "head_info": [
+    {
+      "rank": 0,
+      "tp": 8,
+      "pinned_a5_num_heads": [],
+      "n_local_heads_attr": [
+        8
+      ],
+      "pinned_classes": []
+    },
+    {
+      "rank": 1,
+      "tp": 8,
+      "pinned_a5_num_heads": [],
+      "n_local_heads_attr": [
+        8
+      ],
+      "pinned_classes": []
+    },
+    {
+      "rank": 2,
+      "tp": 8,
+      "pinned_a5_num_heads": [],
+      "n_local_heads_attr": [
+        8
+      ],
+      "pinned_classes": []
+    },
+    {
+      "rank": 3,
+      "tp": 8,
+      "pinned_a5_num_heads": [],
+      "n_local_heads_attr": [
+        8
+      ],
+      "pinned_classes": []
+    },
+    {
+      "rank": 4,
+      "tp": 8,
+      "pinned_a5_num_heads": [],
+      "n_local_heads_attr": [
+        8
+      ],
+      "pinned_classes": []
+    },
+    {
+      "rank": 5,
+      "tp": 8,
+      "pinned_a5_num_heads": [],
+      "n_local_heads_attr": [
+        8
+      ],
+      "pinned_classes": []
+    },
+    {
+      "rank": 6,
+      "tp": 8,
+      "pinned_a5_num_heads": [],
+      "n_local_heads_attr": [
+        8
+      ],
+      "pinned_classes": []
+    },
+    {
+      "rank": 7,
+      "tp": 8,
+      "pinned_a5_num_heads": [],
+      "n_local_heads_attr": [
+        8
+      ],
+      "pinned_classes": []
+    }
+  ]
+}

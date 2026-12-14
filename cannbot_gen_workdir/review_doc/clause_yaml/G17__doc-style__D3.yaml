@@ -1,0 +1,46 @@
+type: clause
+clause_id: D3
+clause_title: 命令、代码和标识符格式清晰
+status: SUSPICIOUS
+confidence: MED
+problem_desc: 5.1 节把 B、S1、S2、S2C 和 BS 直接写成 make_inputs/pack_pa_layout 的调用参数，且没有标注为不可执行的示意伪代码。
+  这些关键字不在所引用 golden 函数的签名中；按文档复制调用会在输入生成前抛出 TypeError，无法复现所述 C1/C2 流程。
+code_snippet:
+  file_path: /home/s00910136/tilelang_adapt/cannbot_gen_workdir/mixed_quant_sparse_flash_mla/design.md
+  start_line: 205
+  end_line: 209
+  code: '| 指定 case ID | 输入生成方式 | Golden / 比较规则 |
+
+    |---|---|---|
+
+    | C1 | `make_inputs(ORI_SPARSE,B=1,S1=2,S2=4096,n1=8,ori_topk=128,seed=7)` + `pack_pa_layout(BS=64)`
+    | G1/G2 |
+
+    | C2 | `make_inputs(ORI_CMP_SPARSE,S1=2,S2=4096,S2C=1024,ori_topk=128,cmp_topk=512,seed=7)`
+    | G1/G2 |
+
+    | C3 | 同 C2，`S1=32` | G1/G2；记录该形状在原生 metadata 上的 FD 计数，但不要求 TileLang 产生相同计数 |
+
+    '
+evidence:
+  positive:
+  - type: 规范直接违反
+    score: 40
+    desc: design.md L207-L208 使用 B/S1/S2/S2C/BS 作为真实函数调用的关键字参数；所引 mqsmla_golden.py
+      L315-L335 的 make_inputs 签名只有 batch_size、seqlen_q、seqlen_kv、cmp_seqlen 等参数，L496-L498
+      的 pack_pa_layout 使用 block_size， 两处均未提供这些别名或 **kwargs。
+  - type: 可复现验证
+    score: 30
+    desc: '在 shh_tilelang_adapt 容器内导入当前 mqsmla_golden 后执行文档形式调用，make_inputs(..., B=1,
+      S1=2, S2=4096, ...) 立即报 TypeError: got an unexpected keyword argument ''B''；pack_pa_layout(None,
+      BS=64) 报 TypeError: got an unexpected keyword argument ''BS''。inspect.signature
+      同时确认实际参数名。'
+  negative: []
+  confidence_value: 70%
+fix_suggestion: 将示例改为可执行的真实关键字：batch_size=1、seqlen_q=2、seqlen_kv=4096、cmp_seqlen=1024，
+  并将 pack_pa_layout 的 BS=64 改为 block_size=64；同时说明 make_inputs 返回 (inputs, ref)， 把所得
+  ref 传给 pack_pa_layout，或明确将这些符号标为非执行的 case 参数表。
+group_name: G17
+rule_file: doc-style.md
+canonical_id: doc-style/D3
+submission_key: G17::doc-style/D3

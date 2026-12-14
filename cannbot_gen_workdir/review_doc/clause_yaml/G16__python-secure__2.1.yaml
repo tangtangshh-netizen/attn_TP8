@@ -1,0 +1,26 @@
+type: clause
+clause_id: '2.1'
+clause_title: 禁止通过异常泄露敏感数据
+status: SUSPICIOUS
+confidence: LOW
+problem_desc: main 将来自 MQSMLA_TEST_CASES 环境变量的原始 name 直接放入 ValueError。 该外部字符串的内容和长度没有限制，无法确认其中是否含敏感信息，无效配置可经默认异常路径进入
+  CI 或共享日志。
+code_snippet:
+  file_path: /home/s00910136/tilelang_adapt/cannbot_gen_workdir/mixed_quant_sparse_flash_mla/test_mixed_quant_sparse_flash_mla.py
+  start_line: 633
+  end_line: 638
+  code: "results = []\nfor name in selected:\n    name = name.strip()\n    if name\
+    \ not in runners:\n        raise ValueError(name)\n    results.append(runners[name]())\n"
+evidence:
+  positive:
+  - type: 可达数据流
+    score: 20
+    desc: 第 622-624 行通过 os.environ.get 读取 MQSMLA_TEST_CASES 并 split 为 selected； 第
+      635 行将元素 strip 后赋给 name，第 636-637 行在无效分支未经脱敏或长度限制即执行 raise ValueError(name)。
+  negative: []
+  confidence_value: 20%
+fix_suggestion: 不在异常中回显环境变量原文，改为固定错误说明并列出受支持的测试用例名； 如确需定位输入，仅输出经过长度限制和脱敏的标识。
+group_name: G16
+rule_file: python-secure.md
+canonical_id: python-secure/2.1
+submission_key: G16::python-secure/2.1

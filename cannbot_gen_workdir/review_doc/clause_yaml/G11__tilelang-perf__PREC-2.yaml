@@ -1,0 +1,43 @@
+type: clause
+clause_id: PREC-2
+clause_title: 除零保护
+status: FAIL
+confidence: HIGH
+problem_desc: ori/cmp_kv 的 page_size 来自外部 tensor shape，却直接作为 logical // page_size
+  和 logical % page_size 的除数；公开 Host 路径没有要求 page_size > 0，有效 index 分支可达时缺少非零保护。
+code_snippet:
+  file_path: /home/s00910136/tilelang_adapt/cannbot_gen_workdir/mixed_quant_sparse_flash_mla/mixed_quant_sparse_flash_mla.py
+  start_line: 108
+  end_line: 123
+  code: "if col < T.min(index_width, length[0]):\n    T.buffer_store(batch_id, 0,\
+    \ 0)\n    for b in range(batch):\n        if row >= cu[b + 1]:\n            T.buffer_store(batch_id,\
+    \ b + 1, 0)\n\n    T.copy(indices[row, 0, col], index[0])\n    logical = index[0]\n\
+    \    logical_page = logical // page_size\n    page_offset = logical % page_size\n\
+    \    T.copy(block_table[batch_id[0], logical_page], physical[0])\n\n    T.copy(\n\
+    \        kv[physical[0], page_offset, 0, 0:row_bytes],\n        raw[0:row_bytes],\n\
+    \    )\n"
+evidence:
+  positive:
+  - type: 规范直接违反
+    score: 40
+    desc: PREC-2 明确要求 shape 来源的除数在使用前由 wrapper 校验或 Kernel guard 保证非零，并要求按 tilelang-red-line.md
+      的除数来源表追踪。主文件 L403 将 kv.shape[1] 赋给 page_size，L116-L117 直接执行 // 和 %，不属于非零编译期常量或已限定为正的
+      specialization 参数。
+  - type: 上下文防御缺失
+    score: 20
+    desc: 已检查公开入口 L481-L544、_validate_common L369-L386 和 _run_side_gather L402-L442。L405-L412
+      仅检查 dtype、record 末维、indices shape、lengths shape 和 table 维数，没有 page_size > 0；L108
+      的 guard 只约束 col，不约束除数 page_size。
+  - type: 可达数据流
+    score: 20
+    desc: 公开 ori_kv/cmp_kv 经 L545-L569 传入 _run_side_gather，L403 读取其第二维，L429-L440 作为
+      page_size 传入 builder。调用方提供第二维为 0 的 KV shape，并令 index_width 与 length 使 L108 条件成立，即可到达
+      L116-L117；当前公开参数检查未拒绝该输入。
+  negative: []
+  confidence_value: 80%
+fix_suggestion: 在 _run_side_gather 启动 kernel 前显式校验 kv.shape[1] > 0，并在必要时同时校验其他外部 shape
+  除数；不要用 index/length 前缀 guard 代替 page_size 非零检查。
+group_name: G11
+rule_file: tilelang-perf.md
+canonical_id: tilelang-perf/PREC-2
+submission_key: G11::tilelang-perf/PREC-2

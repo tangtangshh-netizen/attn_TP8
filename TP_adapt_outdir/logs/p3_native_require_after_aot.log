@@ -1,0 +1,69 @@
+===== REQUIRE-MODE VERIFY (after AOT rebuild) started Sat Dec 12 19:58:22 CST 2026 =====
+CANNBOTDSL_NATIVE_BINARY_MODE=require
+
+########## T1: 64-head regression (ORI_CMP_SPARSE) ##########
+[n1=64 shard=None mode=ORI_CMP_SPARSE] fdUsedVecNum=0 max_abs=0.000244141 meta=153.9ms comp=4896.9ms
+BF16 pass rate: 100.0000% (need >=99.5)
+PASS
+[T1 exit=0]
+
+########## T2: 8-head global-shard equivalence ##########
+
+===== case: mode=ORI_SPARSE tag=small =====
+[n1=64 shard=None mode=ORI_SPARSE] fdUsedVecNum=0 max_abs=0.000244141 meta=64.0ms comp=3734.9ms
+[n1=8 shard=0 mode=ORI_SPARSE] fdUsedVecNum=0 max_abs=0 meta=0.3ms comp=4920.6ms
+[n1=8 shard=1 mode=ORI_SPARSE] fdUsedVecNum=0 max_abs=0 meta=0.3ms comp=0.7ms
+[n1=8 shard=2 mode=ORI_SPARSE] fdUsedVecNum=0 max_abs=0 meta=0.3ms comp=0.7ms
+[n1=8 shard=3 mode=ORI_SPARSE] fdUsedVecNum=0 max_abs=0 meta=0.2ms comp=0.6ms
+[n1=8 shard=4 mode=ORI_SPARSE] fdUsedVecNum=0 max_abs=0 meta=0.2ms comp=0.6ms
+[n1=8 shard=5 mode=ORI_SPARSE] fdUsedVecNum=0 max_abs=0.000244141 meta=0.2ms comp=0.6ms
+[n1=8 shard=6 mode=ORI_SPARSE] fdUsedVecNum=0 max_abs=0 meta=0.2ms comp=0.6ms
+[n1=8 shard=7 mode=ORI_SPARSE] fdUsedVecNum=0 max_abs=0 meta=0.3ms comp=0.7ms
+  result: fdUsedVecNum=0  shard_eq_pass=100.000%  eq_max_abs=0  min_shard_golden_pass=100.000%  empty_zero=True  lse_max_abs=0
+  PASS
+
+===== case: mode=CMP_SPARSE tag=small =====
+  SKIPPED: CMP_SPARSE (cmp-only) unsupported by deployed DS41: ori_kv required; skipped
+
+===== case: mode=ORI_CMP_SPARSE tag=small =====
+[n1=64 shard=None mode=ORI_CMP_SPARSE] fdUsedVecNum=0 max_abs=0.000244141 meta=0.3ms comp=4704.1ms
+[n1=8 shard=0 mode=ORI_CMP_SPARSE] fdUsedVecNum=0 max_abs=0.000244141 meta=0.4ms comp=6478.2ms
+[n1=8 shard=1 mode=ORI_CMP_SPARSE] fdUsedVecNum=0 max_abs=0 meta=0.3ms comp=0.8ms
+[n1=8 shard=2 mode=ORI_CMP_SPARSE] fdUsedVecNum=0 max_abs=0 meta=0.3ms comp=0.8ms
+[n1=8 shard=3 mode=ORI_CMP_SPARSE] fdUsedVecNum=0 max_abs=0 meta=0.3ms comp=0.8ms
+[n1=8 shard=4 mode=ORI_CMP_SPARSE] fdUsedVecNum=0 max_abs=0.00012207 meta=0.3ms comp=0.8ms
+[n1=8 shard=5 mode=ORI_CMP_SPARSE] fdUsedVecNum=0 max_abs=0 meta=0.3ms comp=0.8ms
+[n1=8 shard=6 mode=ORI_CMP_SPARSE] fdUsedVecNum=0 max_abs=0.000244141 meta=0.3ms comp=0.8ms
+[n1=8 shard=7 mode=ORI_CMP_SPARSE] fdUsedVecNum=0 max_abs=3.72529e-09 meta=0.3ms comp=0.7ms
+  result: fdUsedVecNum=0  shard_eq_pass=100.000%  eq_max_abs=0  min_shard_golden_pass=100.000%  empty_zero=True  lse_max_abs=0
+  PASS
+
+===== case: mode=ORI_CMP_SPARSE tag=fd =====
+[n1=64 shard=None mode=ORI_CMP_SPARSE] fdUsedVecNum=44 max_abs=0.000488281 meta=0.3ms comp=12140.0ms
+[n1=8 shard=0 mode=ORI_CMP_SPARSE] fdUsedVecNum=44 max_abs=0.000488281 meta=0.4ms comp=1.0ms
+[n1=8 shard=1 mode=ORI_CMP_SPARSE] fdUsedVecNum=44 max_abs=0.000488281 meta=0.3ms comp=0.8ms
+[n1=8 shard=2 mode=ORI_CMP_SPARSE] fdUsedVecNum=44 max_abs=0.000488281 meta=0.3ms comp=1.0ms
+[n1=8 shard=3 mode=ORI_CMP_SPARSE] fdUsedVecNum=44 max_abs=0.000488281 meta=0.3ms comp=0.8ms
+[n1=8 shard=4 mode=ORI_CMP_SPARSE] fdUsedVecNum=44 max_abs=0.000488281 meta=0.3ms comp=0.8ms
+[n1=8 shard=5 mode=ORI_CMP_SPARSE] fdUsedVecNum=44 max_abs=0.000488281 meta=0.3ms comp=1.0ms
+[n1=8 shard=6 mode=ORI_CMP_SPARSE] fdUsedVecNum=44 max_abs=0.000488281 meta=0.3ms comp=0.8ms
+[n1=8 shard=7 mode=ORI_CMP_SPARSE] fdUsedVecNum=44 max_abs=0.000488281 meta=0.3ms comp=0.8ms
+  result: fdUsedVecNum=44  shard_eq_pass=100.000%  eq_max_abs=0  min_shard_golden_pass=100.000%  empty_zero=True  lse_max_abs=0
+  PASS
+
+===== SUMMARY =====
+  small ORI_SPARSE       -> PASS
+  small ORI_CMP_SPARSE   -> PASS
+  fd    ORI_CMP_SPARSE   -> PASS
+3/3 cases passed
+[T2 exit=0]
+
+########## T3: 8-head ACL graph capture/replay ##########
+[smoke] graph replay max_abs=0.0 -> PASS
+[mqsmla n1=8 shard=0 mode=ORI_CMP_SPARSE] eager_vs_capture=0.0 capture_vs_replay=0.0 -> PASS
+[mqsmla n1=8 shard=0 mode=ORI_CMP_SPARSE] eager_vs_capture=0.0 capture_vs_replay=0.0 -> PASS
+
+SUMMARY: ALL PASS (3/3)
+[T3 exit=0]
+
+===== SUMMARY: T1=0 T2=0 T3=0 =====

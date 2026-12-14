@@ -1,0 +1,8 @@
+type: clause
+clause_id: MQ-05
+clause_title: Scale block、布局、stride 和 packed 协议一致
+status: PASS
+group_name: G06
+rule_file: tilelang-moe-quant.md
+canonical_id: tilelang-moe-quant/MQ-05
+submission_key: G06::tilelang-moe-quant/MQ-05

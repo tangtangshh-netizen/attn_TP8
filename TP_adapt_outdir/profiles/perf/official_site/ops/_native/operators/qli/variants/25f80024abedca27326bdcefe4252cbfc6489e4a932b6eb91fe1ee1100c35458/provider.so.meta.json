@@ -1,0 +1,1119 @@
+{
+  "binary_sha256": "68ff93a0a727ad894f8aacd2b7ca347a8e507c49f680fec063903e40067c6a96",
+  "call_contract": {
+    "dimensions": [
+      {
+        "max": null,
+        "min": 0,
+        "multiple_of": 1,
+        "name": "BLOCK_TABLE_ROWS"
+      },
+      {
+        "max": null,
+        "min": 1,
+        "multiple_of": 1,
+        "name": "CANDIDATE_PAD"
+      },
+      {
+        "max": null,
+        "min": 0,
+        "multiple_of": 1,
+        "name": "CU_LENGTH"
+      },
+      {
+        "max": null,
+        "min": 1,
+        "multiple_of": 1,
+        "name": "KEY_STORAGE_ROWS"
+      },
+      {
+        "max": null,
+        "min": 1,
+        "multiple_of": 1,
+        "name": "KEY_STORAGE_STRIDE"
+      },
+      {
+        "max": null,
+        "min": 1,
+        "multiple_of": 1,
+        "name": "MAX_BLOCKS"
+      },
+      {
+        "max": null,
+        "min": 1,
+        "multiple_of": 1,
+        "name": "PARTIAL_ROWS"
+      },
+      {
+        "max": null,
+        "min": 1,
+        "multiple_of": 1,
+        "name": "PROFILE_KEY_ROWS"
+      },
+      {
+        "max": null,
+        "min": 1,
+        "multiple_of": 1,
+        "name": "PROFILE_KEY_STRIDE"
+      },
+      {
+        "max": null,
+        "min": 1,
+        "multiple_of": 1,
+        "name": "PROFILE_SCALE_STRIDE"
+      },
+      {
+        "max": null,
+        "min": 0,
+        "multiple_of": 1,
+        "name": "PROFILE_VALUE_ROWS"
+      },
+      {
+        "max": null,
+        "min": 1,
+        "multiple_of": 1,
+        "name": "S2_PAD"
+      },
+      {
+        "max": null,
+        "min": 1,
+        "multiple_of": 1,
+        "name": "SCALE_STORAGE_ROWS"
+      },
+      {
+        "max": null,
+        "min": 1,
+        "multiple_of": 1,
+        "name": "SCALE_STORAGE_STRIDE"
+      },
+      {
+        "max": null,
+        "min": 0,
+        "multiple_of": 1,
+        "name": "SEQUSED_K_LENGTH"
+      },
+      {
+        "max": null,
+        "min": 0,
+        "multiple_of": 1,
+        "name": "SEQUSED_Q_LENGTH"
+      },
+      {
+        "max": null,
+        "min": 1,
+        "multiple_of": 1,
+        "name": "T1"
+      },
+      {
+        "max": 216,
+        "min": 1,
+        "multiple_of": 1,
+        "name": "WORKSPACE_ROWS"
+      }
+    ],
+    "host_abi_version": 9,
+    "parameters": [
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "u8",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "dimension",
+              "name": "T1"
+            },
+            {
+              "kind": "constant",
+              "value": 32
+            },
+            {
+              "kind": "constant",
+              "value": 64
+            }
+          ],
+          "stride": [
+            {
+              "kind": "constant",
+              "value": 2048
+            },
+            {
+              "kind": "constant",
+              "value": 64
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "query_data",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "u8",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "dimension",
+              "name": "KEY_STORAGE_ROWS"
+            },
+            {
+              "kind": "constant",
+              "value": 64
+            }
+          ],
+          "stride": [
+            {
+              "kind": "dimension",
+              "name": "KEY_STORAGE_STRIDE"
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "key_data",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "f32",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "dimension",
+              "name": "T1"
+            },
+            {
+              "kind": "constant",
+              "value": 32
+            }
+          ],
+          "stride": [
+            {
+              "kind": "constant",
+              "value": 32
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "weights",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "f8e8m0",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "dimension",
+              "name": "T1"
+            },
+            {
+              "kind": "constant",
+              "value": 32
+            },
+            {
+              "kind": "constant",
+              "value": 2
+            },
+            {
+              "kind": "constant",
+              "value": 2
+            }
+          ],
+          "stride": [
+            {
+              "kind": "constant",
+              "value": 128
+            },
+            {
+              "kind": "constant",
+              "value": 4
+            },
+            {
+              "kind": "constant",
+              "value": 2
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "query_scale_data",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "f8e8m0",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "dimension",
+              "name": "SCALE_STORAGE_ROWS"
+            },
+            {
+              "kind": "constant",
+              "value": 2
+            },
+            {
+              "kind": "constant",
+              "value": 2
+            }
+          ],
+          "stride": [
+            {
+              "kind": "dimension",
+              "name": "SCALE_STORAGE_STRIDE"
+            },
+            {
+              "kind": "constant",
+              "value": 2
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "key_scale_data",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "element": "i64",
+          "kind": "scalar"
+        },
+        "has_runtime_default": false,
+        "name": "key_stride0",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "element": "i64",
+          "kind": "scalar"
+        },
+        "has_runtime_default": false,
+        "name": "key_dequant_scale_stride0",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "i32",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "dimension",
+              "name": "CU_LENGTH"
+            }
+          ],
+          "stride": [
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "cu_seqlens_q",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "i32",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "dimension",
+              "name": "SEQUSED_Q_LENGTH"
+            }
+          ],
+          "stride": [
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "seqused_q",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "i32",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "dimension",
+              "name": "SEQUSED_K_LENGTH"
+            }
+          ],
+          "stride": [
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "seqused_k",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "i32",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ],
+          "stride": [
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "cmp_residual_k",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "i32",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "dimension",
+              "name": "BLOCK_TABLE_ROWS"
+            },
+            {
+              "kind": "dimension",
+              "name": "MAX_BLOCKS"
+            }
+          ],
+          "stride": [
+            {
+              "kind": "dimension",
+              "name": "MAX_BLOCKS"
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "block_table",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "u16",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "dimension",
+              "name": "WORKSPACE_ROWS"
+            },
+            {
+              "kind": "dimension",
+              "name": "S2_PAD"
+            }
+          ],
+          "stride": [
+            {
+              "kind": "dimension",
+              "name": "S2_PAD"
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "key_out",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "u16",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "dimension",
+              "name": "WORKSPACE_ROWS"
+            },
+            {
+              "kind": "dimension",
+              "name": "CANDIDATE_PAD"
+            }
+          ],
+          "stride": [
+            {
+              "kind": "dimension",
+              "name": "CANDIDATE_PAD"
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "candidate_key_out",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "element": "i64",
+          "kind": "scalar"
+        },
+        "has_runtime_default": false,
+        "name": "sparse_indices_address",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "element": "i64",
+          "kind": "scalar"
+        },
+        "has_runtime_default": false,
+        "name": "sparse_value_bits_address",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "element": "i64",
+          "kind": "scalar"
+        },
+        "has_runtime_default": false,
+        "name": "candidate_indices_address",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "element": "i64",
+          "kind": "scalar"
+        },
+        "has_runtime_default": false,
+        "name": "candidate_value_bits_address",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "i32",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "dimension",
+              "name": "PARTIAL_ROWS"
+            }
+          ],
+          "stride": [
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "candidate_length",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "element": "i64",
+          "kind": "scalar"
+        },
+        "has_runtime_default": false,
+        "name": "worker_count",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "element": "i64",
+          "kind": "scalar"
+        },
+        "has_runtime_default": false,
+        "name": "total_q",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "element": "i64",
+          "kind": "scalar"
+        },
+        "has_runtime_default": false,
+        "name": "batch_count",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "element": "i64",
+          "kind": "scalar"
+        },
+        "has_runtime_default": false,
+        "name": "tokens",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "element": "i64",
+          "kind": "scalar"
+        },
+        "has_runtime_default": false,
+        "name": "max_tasks_per_batch",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "element": "i64",
+          "kind": "scalar"
+        },
+        "has_runtime_default": false,
+        "name": "key_rows",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "element": "i64",
+          "kind": "scalar"
+        },
+        "has_runtime_default": false,
+        "name": "scale_rows",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "i32",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "constant",
+              "value": 128
+            },
+            {
+              "kind": "constant",
+              "value": 8
+            }
+          ],
+          "stride": [
+            {
+              "kind": "constant",
+              "value": 8
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "metadata",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "element": "i64",
+          "kind": "scalar"
+        },
+        "has_runtime_default": false,
+        "name": "task_count",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "i32",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "dimension",
+              "name": "T1"
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            },
+            {
+              "kind": "constant",
+              "value": 512
+            }
+          ],
+          "stride": [
+            {
+              "kind": "constant",
+              "value": 512
+            },
+            {
+              "kind": "constant",
+              "value": 512
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "final_sparse_indices_data",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "bf16",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "dimension",
+              "name": "T1"
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            },
+            {
+              "kind": "constant",
+              "value": 512
+            }
+          ],
+          "stride": [
+            {
+              "kind": "constant",
+              "value": 512
+            },
+            {
+              "kind": "constant",
+              "value": 512
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "final_sparse_values_data",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "i32",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "dimension",
+              "name": "T1"
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            },
+            {
+              "kind": "constant",
+              "value": 2048
+            }
+          ],
+          "stride": [
+            {
+              "kind": "constant",
+              "value": 2048
+            },
+            {
+              "kind": "constant",
+              "value": 2048
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "final_candidate_indices_data",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "u16",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "dimension",
+              "name": "T1"
+            },
+            {
+              "kind": "constant",
+              "value": 2048
+            }
+          ],
+          "stride": [
+            {
+              "kind": "constant",
+              "value": 2048
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "final_candidate_bits_data",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "element": "i64",
+          "kind": "scalar"
+        },
+        "has_runtime_default": false,
+        "name": "return_values",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "element": "i64",
+          "kind": "scalar"
+        },
+        "has_runtime_default": false,
+        "name": "merge_workers",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "element": "i64",
+          "kind": "scalar"
+        },
+        "has_runtime_default": false,
+        "name": "output_offset_address",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "u8",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "dimension",
+              "name": "PROFILE_KEY_ROWS"
+            },
+            {
+              "kind": "constant",
+              "value": 64
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            },
+            {
+              "kind": "constant",
+              "value": 64
+            }
+          ],
+          "stride": [
+            {
+              "kind": "dimension",
+              "name": "PROFILE_KEY_STRIDE"
+            },
+            {
+              "kind": "constant",
+              "value": 64
+            },
+            {
+              "kind": "constant",
+              "value": 64
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "profile_key",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "f8e8m0",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "dimension",
+              "name": "PROFILE_KEY_ROWS"
+            },
+            {
+              "kind": "constant",
+              "value": 64
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            },
+            {
+              "kind": "constant",
+              "value": 2
+            },
+            {
+              "kind": "constant",
+              "value": 2
+            }
+          ],
+          "stride": [
+            {
+              "kind": "dimension",
+              "name": "PROFILE_SCALE_STRIDE"
+            },
+            {
+              "kind": "constant",
+              "value": 4
+            },
+            {
+              "kind": "constant",
+              "value": 4
+            },
+            {
+              "kind": "constant",
+              "value": 2
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "profile_key_scale",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "bf16",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "dimension",
+              "name": "PROFILE_VALUE_ROWS"
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            },
+            {
+              "kind": "constant",
+              "value": 512
+            }
+          ],
+          "stride": [
+            {
+              "kind": "constant",
+              "value": 512
+            },
+            {
+              "kind": "constant",
+              "value": 512
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "profile_sparse_values",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "i32",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "dimension",
+              "name": "T1"
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ],
+          "stride": [
+            {
+              "kind": "constant",
+              "value": 1
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "profile_candidate_length",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      }
+    ],
+    "schema_version": 6
+  },
+  "content_key": "2f29966c14ff2f76ca409a6b8f086d8f01cea230eff7a45bbb884e1a7c069fbd",
+  "contract_digest": "8f0c4d9b3e9252ea2717c8f64a207704208045c010371f05f90fb7c52545b993",
+  "format_version_tag": "cannbotdsl-cache-v100",
+  "host_abi_version": 9,
+  "symbol_name": "run_fused_cv_8f0c4d9b3e9252ea2717c8f64a207704",
+  "version": 14
+}

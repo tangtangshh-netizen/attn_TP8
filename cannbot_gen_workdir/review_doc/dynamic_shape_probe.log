@@ -1,0 +1,14 @@
+2026-12-14 22:36:40  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:137): TileLang begins to compile kernel `gather_dequant` with `out_idx=[]`
+2026-12-14 22:36:42  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:145): TileLang completes to compile kernel `gather_dequant`
+2026-12-14 22:36:43  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:137): TileLang begins to compile kernel `gather_dequant` with `out_idx=[]`
+2026-12-14 22:36:46  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:145): TileLang completes to compile kernel `gather_dequant`
+2026-12-14 22:36:47  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:137): TileLang begins to compile kernel `row_head_attention` with `out_idx=[-2, -1]`
+2026-12-14 22:36:50  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:145): TileLang completes to compile kernel `row_head_attention`
+[DYN_T1] output pass=100.000000% max_abs=0 max_relative_bad=0 bad=0/4096
+DYNAMIC_T_PASS T=1 rate=100.0 max_abs=0.0 lse=4.76837158203125e-07
+2026-12-14 22:36:50  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:137): TileLang begins to compile kernel `gather_dequant` with `out_idx=[]`
+2026-12-14 22:36:53  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:145): TileLang completes to compile kernel `gather_dequant`
+2026-12-14 22:36:53  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:137): TileLang begins to compile kernel `gather_dequant` with `out_idx=[]`
+2026-12-14 22:36:57  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:145): TileLang completes to compile kernel `gather_dequant`
+[DYN_T2] output pass=100.000000% max_abs=0 max_relative_bad=0 bad=0/8192
+DYNAMIC_T_PASS T=2 rate=100.0 max_abs=0.0 lse=4.76837158203125e-07

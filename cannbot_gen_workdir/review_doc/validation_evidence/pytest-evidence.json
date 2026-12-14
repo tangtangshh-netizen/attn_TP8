@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "label": "mqsmla-tp8-final",
+  "created_at": "2026-12-13T19:37:59.506040+00:00",
+  "repository": {
+    "root": "/home/s00910136/tilelang_adapt",
+    "commit": null,
+    "worktree_dirty": false,
+    "worktree_status": []
+  },
+  "environment": {
+    "python_executable": "/usr/local/python3.12.13/bin/python3",
+    "python_version": "3.12.13",
+    "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.35",
+    "packages": {
+      "pytest": "8.4.2",
+      "torch": "2.13.0+cpu",
+      "torch-npu": "2.13.0.post1",
+      "tilelang": "0.1.15"
+    },
+    "selected_variables": {
+      "TILELANG_DEFAULT_TARGET": "ascend",
+      "OPS_TILELANG_TEST_LEVEL": null,
+      "CUDA_VISIBLE_DEVICES": null,
+      "ASCEND_RT_VISIBLE_DEVICES": "0",
+      "CPLUS_INCLUDE_PATH": null
+    },
+    "intended_device": "Ascend950PR_957c-NPU0",
+    "intended_backend": "AscendC",
+    "seed_note": "fixed per-case seeds 7,11,19,23; no random runtime behavior"
+  },
+  "pytest_args": [
+    "cannbot_gen_workdir/mixed_quant_sparse_flash_mla/test_mixed_quant_sparse_flash_mla.py",
+    "-q",
+    "-p",
+    "no:cacheprovider"
+  ],
+  "limitations": [
+    "pytest 命令通过不能证明其契约、判定基准、断言或覆盖可信。",
+    "自动失败分类采用保守策略，必须结合首次失败信息进行复核。"
+  ],
+  "collection": {
+    "command": [
+      "/usr/local/python3.12.13/bin/python3",
+      "-m",
+      "pytest",
+      "cannbot_gen_workdir/mixed_quant_sparse_flash_mla/test_mixed_quant_sparse_flash_mla.py",
+      "-p",
+      "no:cacheprovider",
+      "--collect-only",
+      "-q"
+    ],
+    "started_at": "2026-12-13T19:37:59.515541+00:00",
+    "duration_seconds": 4.121,
+    "returncode": 0,
+    "timed_out": false,
+    "output": "cannbot_gen_workdir/mixed_quant_sparse_flash_mla/test_mixed_quant_sparse_flash_mla.py::test_c1\ncannbot_gen_workdir/mixed_quant_sparse_flash_mla/test_mixed_quant_sparse_flash_mla.py::test_c2\ncannbot_gen_workdir/mixed_quant_sparse_flash_mla/test_mixed_quant_sparse_flash_mla.py::test_c4\ncannbot_gen_workdir/mixed_quant_sparse_flash_mla/test_mixed_quant_sparse_flash_mla.py::test_c3\ncannbot_gen_workdir/mixed_quant_sparse_flash_mla/test_mixed_quant_sparse_flash_mla.py::test_c5\ncannbot_gen_workdir/mixed_quant_sparse_flash_mla/test_mixed_quant_sparse_flash_mla.py::test_nondivisible_width\ncannbot_gen_workdir/mixed_quant_sparse_flash_mla/test_mixed_quant_sparse_flash_mla.py::test_invalid_input_rejected_before_launch\ncannbot_gen_workdir/mixed_quant_sparse_flash_mla/test_mixed_quant_sparse_flash_mla.py::test_out_lse_write_and_inputs_unchanged\n\n8 tests collected in 2.63s\n",
+    "nodeids": [
+      "cannbot_gen_workdir/mixed_quant_sparse_flash_mla/test_mixed_quant_sparse_flash_mla.py::test_c1",
+      "cannbot_gen_workdir/mixed_quant_sparse_flash_mla/test_mixed_quant_sparse_flash_mla.py::test_c2",
+      "cannbot_gen_workdir/mixed_quant_sparse_flash_mla/test_mixed_quant_sparse_flash_mla.py::test_c4",
+      "cannbot_gen_workdir/mixed_quant_sparse_flash_mla/test_mixed_quant_sparse_flash_mla.py::test_c3",
+      "cannbot_gen_workdir/mixed_quant_sparse_flash_mla/test_mixed_quant_sparse_flash_mla.py::test_c5",
+      "cannbot_gen_workdir/mixed_quant_sparse_flash_mla/test_mixed_quant_sparse_flash_mla.py::test_nondivisible_width",
+      "cannbot_gen_workdir/mixed_quant_sparse_flash_mla/test_mixed_quant_sparse_flash_mla.py::test_invalid_input_rejected_before_launch",
+      "cannbot_gen_workdir/mixed_quant_sparse_flash_mla/test_mixed_quant_sparse_flash_mla.py::test_out_lse_write_and_inputs_unchanged"
+    ],
+    "collected_count": 8
+  },
+  "execution": {
+    "command": [
+      "/usr/local/python3.12.13/bin/python3",
+      "-m",
+      "pytest",
+      "cannbot_gen_workdir/mixed_quant_sparse_flash_mla/test_mixed_quant_sparse_flash_mla.py",
+      "-q",
+      "-p",
+      "no:cacheprovider"
+    ],
+    "started_at": "2026-12-13T19:38:03.636513+00:00",
+    "duration_seconds": 25.264,
+    "returncode": 0,
+    "timed_out": false,
+    "output": "........                                                                 [100%]\n=============================== warnings summary ===============================\ncannbot_gen_workdir/mixed_quant_sparse_flash_mla/test_mixed_quant_sparse_flash_mla.py: 15 warnings\n  /usr/local/python3.12.13/lib/python3.12/site-packages/tilelang/language/tir/op.py:404: DeprecationWarning: T.reinterpret(dtype, value) is deprecated, use reinterpret(value, dtype) instead\n    deprecated_warning(\"T.reinterpret(dtype, value)\", \"reinterpret(value, dtype)\")\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n8 passed, 15 warnings in 21.89s\n",
+    "counts": {
+      "passed": 8
+    },
+    "classification": "pytest_passed"
+  },
+  "automated_conclusion": "EXECUTED_PASS_REQUIRES_CREDIBILITY_REVIEW"
+}

@@ -1,0 +1,7 @@
+[perf rank 0] ops=/home/s00910136/tilelang_adapt/TP_adapt_outdir/profiles/perf/official_site/ops/__init__.py n1=64 device=npu:0 iters=30
+[perf rank 0] b1_s1        T=  1 fd= 0 meta=0.031ms op=0.311ms combined=0.343ms
+[perf rank 0] b8_s1        T=  8 fd= 0 meta=0.034ms op=0.317ms combined=0.343ms
+[perf rank 0] b16_s6       T= 96 fd= 0 meta=0.034ms op=0.324ms combined=0.357ms
+[perf rank 0] fd_b1_s32    T= 32 fd=44 meta=0.033ms op=0.313ms combined=0.342ms
+[perf rank 0] wrote /home/s00910136/tilelang_adapt/TP_adapt_outdir/profiles/perf/results/official64_n164_rank0.json
+EXIT=0

@@ -1,0 +1,975 @@
+--- baseline/ops_pkg/mixed_quant_sparse_flash_mla.py	2026-12-11 11:04:41.560072933 +0800
++++ patched/ops_pkg/mixed_quant_sparse_flash_mla.py	2026-12-11 13:14:24.109291212 +0800
+@@ -64,6 +64,7 @@
+         FD_WORKSPACE_IDX_INDEX,
+         FD_WORKSPACE_NUM_INDEX,
+         FD_M_START_INDEX,
++        FD_M_NUM_INDEX,
+         FD_USED_VEC_NUM_WORD,
+         _get_cube_core_num,
+     )
+@@ -87,6 +88,7 @@
+         FD_WORKSPACE_IDX_INDEX,
+         FD_WORKSPACE_NUM_INDEX,
+         FD_M_START_INDEX,
++        FD_M_NUM_INDEX,
+         FD_USED_VEC_NUM_WORD,
+         _get_cube_core_num,
+     )
+@@ -134,8 +136,8 @@
+ 
+ # Compile-time shape contract.
+ D = 512  # Logical head dimension: nope[448] followed by rope[64].
+-N1 = 64  # Q heads
+-N2 = 1  # KV heads; the query-to-KV head ratio is 64.
++N1 = 64  # Maximum Q heads; also the fixed FD workspace slot stride (never compressed).
++N2 = 1  # KV heads; DS41 TP8 release supports runtime num_heads_q in {8, 64}.
+ TILE_N = 128  # KV tokens per S2 task.
+ 
+ # Per-token physical layout: nope[448], rope[64], then inline BF16 scales.
+@@ -164,6 +166,9 @@
+ # FD is selected solely by runtime metadata. Partial O is written directly
+ # from res_o; reduction storage reuses UB after the global barrier.
+ _FD_NEG_INF = -1.0e38
++# Sentinel LSE for zeroed (invalid) empty rows; DS41 has no seqused_q path today
++# so this branch is currently dead, but kept for fidelity with the main-line DSL.
++_FD_LSE_NEG_INF = _FD_NEG_INF
+ _FD_MP_SLOTS = AIC_CORE_MAX_NUM  # One row may span every launched Cube core.
+ 
+ # Dequantized KV is written directly from UB to the shared L1 ring.
+@@ -295,7 +300,8 @@
+     accumulator; PV has eight independent [64,64] accumulators.
+     """
+ 
+-    def __init__(self, tile_cube_m, tile_vec_m, tile_n):
++    def __init__(self, tile_cube_m, tile_vec_m, tile_n, full_heads=True):
++        self.full_heads = full_heads
+         self.tile_cube_m = tile_cube_m
+         self.tile_vec_m = tile_vec_m
+         self.tile_n = tile_n
+@@ -372,7 +378,9 @@
+ 
+     @jit
+     def load_q_wide(self, q_tile_gm, job, load_d_tail):
+-        q = q_tile_gm.view(self.tile_cube_m, self.tile_d)
++        # View with the runtime head count (== tile_cube_m for the full-head path)
++        # so the small-head path loads only its real Q rows.
++        q = q_tile_gm.view(q_tile_gm.shape[1], self.tile_d)
+         q_lo, q_hi = self.q_lower_heads_l1[0], self.q_upper_heads_l1[0]
+         start, width = 0, 384
+         if const_expr(load_d_tail):
+@@ -380,16 +388,35 @@
+             start, width = 384, 128
+         elif job % 2 != 0:
+             q_lo, q_hi = self.q_lower_heads_l1[1], self.q_upper_heads_l1[1]
+-        mem_copy(
+-            q_lo,
+-            q[0 : self.tile_vec_m, start : start + width],
+-            copy_options(l2_cache_ctl=4),
+-        )
+-        mem_copy(
+-            q_hi,
+-            q[self.tile_vec_m : self.tile_cube_m, start : start + width],
+-            copy_options(l2_cache_ctl=4),
+-        )
++        if const_expr(self.full_heads):
++            mem_copy(
++                q_lo,
++                q[0 : self.tile_vec_m, start : start + width],
++                copy_options(l2_cache_ctl=4),
++            )
++            mem_copy(
++                q_hi,
++                q[self.tile_vec_m : self.tile_cube_m, start : start + width],
++                copy_options(l2_cache_ctl=4),
++            )
++        else:
++            # The NZ slots retain their aligned M stride. Only real Q rows are
++            # fetched; unused rows are never written to public outputs.
++            lower = (q.shape[0] + 1) // 2
++            # Even an inactive half must publish its MTE2 producer event.
++            # Repeat one valid row for that half; it has no public output.
++            upper = max(q.shape[0] // 2, 1)
++            upper_start = min(lower, q.shape[0] - 1)
++            mem_copy(
++                q_lo[0:lower, None],
++                q[0:lower, start : start + width],
++                copy_options(l2_cache_ctl=4),
++            )
++            mem_copy(
++                q_hi[0:upper, None],
++                q[upper_start : upper_start + upper, start : start + width],
++                copy_options(l2_cache_ctl=4),
++            )
+ 
+     @jit
+     def bmm1_fanout_q(self, job, kv_lower_rows_l1, kv_upper_rows_l1):
+@@ -537,12 +564,16 @@
+     halves serve consecutive queries, with copy completion before reuse.
+     """
+ 
+-    def __init__(self, tile_vec_m, tile_n, tile_d, subblock_idx, sinks_span):
++    def __init__(self, tile_vec_m, tile_n, tile_d, subblock_idx, sinks_span,
++                 full_heads=True, has_sinks=True, num_heads=64):
+         self.sinks_span = sinks_span
+         self.tile_vec_m = tile_vec_m
+         self.tile_n = tile_n
+         self.tile_d = tile_d
+         self.subblock_idx = subblock_idx
++        self.full_heads = full_heads
++        self.has_sinks = has_sinks
++        self.num_heads = num_heads
+ 
+         # Double-buffer max/sum by query and exp by task tick.
+         self.sm_max_tb = [
+@@ -594,9 +625,15 @@
+         sm_max = self.sm_max_tb[job % 2]
+         sm_sum = self.sm_sum_tb[job % 2]
+         sm_exp = self.sm_exp_tb[tile % 2]
++        head_rows = self.tile_vec_m
++        if const_expr(not self.full_heads):
++            head_rows = max(self.head_count(), 1)
+         # VF softmax: reduce QK scores, update online state and pack BF16 P in NZ order.
+         with vf(mode="simd"):
+             mask = rr.full_mask(elem_bits=32)
++            state_mask = mask
++            if const_expr(self.tile_vec_m < 32):
++                state_mask, _ = rr.update_mask(2 * self.tile_vec_m, elem_bits=32)
+             mask16 = rr.full_mask(elem_bits=16)
+             # Keep two FP32 copies per head for the interleaved online softmax state.
+             two_lanes, _ = rr.update_mask(2, elem_bits=32)
+@@ -627,13 +664,13 @@
+                 replicated, unused = rr.vinterleave(
+                     unscaled_sink_reg, unscaled_sink_reg
+                 )
+-                rr.vstore(sm_max, softmax_state_offset, replicated, mask)
++                rr.vstore(sm_max, softmax_state_offset, replicated, state_mask)
+                 initial_sum = rr.vdups(1.0, dtypes.float32)
+                 initial_sum = rr.vdups(
+                     0.0, dtypes.float32, mask=neg_inf, mode="merging", merge=initial_sum
+                 )
+                 replicated, unused = rr.vinterleave(initial_sum, initial_sum)
+-                rr.vstore(sm_sum, softmax_state_offset, replicated, mask)
++                rr.vstore(sm_sum, softmax_state_offset, replicated, state_mask)
+                 # Order these state stores before the following state loads.
+                 rr.vmem_bar("vst_vld")
+             if const_expr(not first or has_sink):
+@@ -658,7 +695,7 @@
+             # Explicit int32 loop values select the VF scalar ABI.
+             for query_head_row in cannbot_dsl.range(
+                 dtypes.int32(0),
+-                dtypes.int32(self.tile_vec_m),
++                dtypes.int32(head_rows),
+                 dtypes.int32(1),
+                 unroll=1,
+             ):
+@@ -706,12 +743,12 @@
+                     sm_exp,
+                     0,
+                     rescale_factor_reg,
+-                    mask,
++                    state_mask,
+                 )
+             sum_cursor = rr.vstore_unalign_begin(sm_sum)
+             for query_head_row in cannbot_dsl.range(
+                 dtypes.int32(0),
+-                dtypes.int32(self.tile_vec_m),
++                dtypes.int32(head_rows),
+                 dtypes.int32(1),
+                 unroll=1,
+             ):
+@@ -784,7 +821,7 @@
+                     rr.vload(sm_sum, softmax_state_offset),
+                     mask=mask,
+                 )
+-                rr.vstore(sm_sum, softmax_state_offset, row_sum_reg, mask)
++                rr.vstore(sm_sum, softmax_state_offset, row_sum_reg, state_mask)
+ 
+     @jit
+     def finalize_softmax_state(self, sum_idx: int, scale):
+@@ -810,9 +847,12 @@
+         accumulator = self.result_views[half * 2]
+         partial = self.result_views[half * 2 + 1]
+         out = self.out_halves[half]
++        head_rows = self.tile_vec_m
++        if const_expr(not self.full_heads):
++            head_rows = max(self.head_count(), 1)
+         with vf(mode="simd"):
+             mask = rr.full_mask(elem_bits=32)
+-            for row in range(self.tile_vec_m):
++            for row in range(head_rows):
+                 alpha = rr.vdups(1.0, dtypes.float32)
+                 denorm = rr.vdups(1.0, dtypes.float32)
+                 if const_expr(not first):
+@@ -847,48 +887,128 @@
+                     else:
+                         rr.vstore(accumulator, offset, value, mask)
+ 
++    @jit
++    def head_count(self):
++        return (
++            (self.num_heads + 1) // 2
++            if self.subblock_idx == 0
++            else self.num_heads // 2
++        )
++
++    def head_start(self):
++        return self.subblock_idx * ((self.num_heads + 1) // 2)
++
++    @jit
++    def _finalize_tail_o(self, o_tile_gm, half):
++        count = self.head_count()
++        if count > 0:
++            h0 = self.head_start()
++            mem_copy(
++                o_tile_gm[h0 : h0 + count, half * 256 : (half + 1) * 256],
++                self.out_halves[half][0:count, 0:256],
++                options=copy_options(l2_cache_ctl=4),
++            )
++
++    @jit
++    def _store_lse(self, lse_gm, lse_base, src_ub):
++        if const_expr(self.full_heads):
++            mem_copy(
++                tile_slice(lse_gm, (self.tile_vec_m,), (lse_base,)),
++                from_tensor(src_ub, layout=make_layout((self.tile_vec_m,))),
++            )
++        else:
++            count = self.head_count()
++            if count > 0:
++                mem_copy(
++                    lse_gm[lse_base : lse_base + count,],
++                    from_tensor(src_ub, layout=make_layout((self.tile_vec_m,)))[
++                        0:count,
++                    ],
++                )
++
++    @jit
++    def load_sinks(self, sinks_gm):
++        if const_expr(not self.has_sinks):
++            with vf(mode="simd"):
++                mask, _ = rr.update_mask(self.tile_vec_m, elem_bits=32)
++                rr.vstore(self.sinks_ub, 0, rr.vdups(0.0, dtypes.float32), mask)
++            return
++        if const_expr(self.full_heads):
++            mem_copy(
++                self.sinks_ub,
++                tile_slice(sinks_gm, (1, self.sinks_span), (0, self.subblock_idx)),
++            )
++        else:
++            count = max(self.head_count(), 1)
++            h0 = min(self.head_start(), self.num_heads - 1)
++            mem_copy(self.sinks_ub[0:1, 0:count], sinks_gm[0:1, h0 : h0 + count])
++
+     def finalize_o(self, o_tile_gm, half, sum_idx: int, lse_gm=None, lse_base=None):
+         # Copy each completed half immediately. The output RingBuffer owns the
+         # V-to-MTE3 dependency and protects this alias from the next PV write.
+         if const_expr(half == 0 and lse_gm is not None):
+             self._finalize_lse_vf(lse_gm, lse_base, sum_idx)
+-        heads = tile_slice(
+-            o_tile_gm, (self.tile_vec_m, self.tile_d), (self.subblock_idx, 0)
+-        )
+-        mem_copy(
+-            tile_slice(heads, (self.tile_vec_m, 256), (0, half)),
+-            self.out_halves[half],
+-            options=copy_options(l2_cache_ctl=4),
+-        )
++        if const_expr(self.full_heads):
++            heads = tile_slice(
++                o_tile_gm, (self.tile_vec_m, self.tile_d), (self.subblock_idx, 0)
++            )
++            mem_copy(
++                tile_slice(heads, (self.tile_vec_m, 256), (0, half)),
++                self.out_halves[half],
++                options=copy_options(l2_cache_ctl=4),
++            )
++        else:
++            self._finalize_tail_o(o_tile_gm, half)
+ 
+     @jit
+-    def finalize_empty(self, o_tile_gm, sinks_gm, lse_gm=None, lse_base=None):
++    def finalize_empty(self, o_tile_gm, sinks_gm, lse_gm=None, lse_base=None,
++                       zero_lse=False):
+         # Empty rows produce O=0 and LSE=sink through a separate zero buffer.
+-        half = tile_slice(
+-            o_tile_gm, (self.tile_vec_m, self.tile_d), (self.subblock_idx, 0)
+-        )
+-        empty_out = Buffer(MemLoc.UB, dtypes.bfloat16, make_layout((1, self.tile_d)))
+-        with vf(mode="simd"):
+-            full, _ = rr.update_mask(128, elem_bits=16)
+-            zero = rr.vdups(0.0, dtypes.bfloat16, mask=full)
+-            for col in range(0, self.tile_d, 128):
+-                rr.vstore(empty_out, col, zero, full)
+-        for row in range(self.tile_vec_m):
+-            mem_copy(tile_slice(half, (1, self.tile_d), (row, 0)), empty_out)
+-        if const_expr(lse_gm is not None):
+-            # Keep lse_ub's producer on V, as in _finalize_lse_vf; using
+-            # MTE2 here would change the shared buffer's event protocol.
+-            mem_copy(
+-                self.sinks_ub,
+-                tile_slice(sinks_gm, (1, self.sinks_span), (0, self.subblock_idx)),
++        if const_expr(self.full_heads):
++            half = tile_slice(
++                o_tile_gm, (self.tile_vec_m, self.tile_d), (self.subblock_idx, 0)
+             )
++            empty_out = Buffer(MemLoc.UB, dtypes.bfloat16, make_layout((1, self.tile_d)))
+             with vf(mode="simd"):
+-                mask, _ = rr.update_mask(self.tile_vec_m, elem_bits=32)
+-                rr.vstore(self.lse_ub, 0, rr.vload(self.sinks_ub, 0), mask)
+-            mem_copy(
+-                tile_slice(lse_gm, (self.tile_vec_m,), (lse_base,)),
+-                from_tensor(self.lse_ub, layout=make_layout((self.tile_vec_m,))),
+-            )
++                full, _ = rr.update_mask(128, elem_bits=16)
++                zero = rr.vdups(0.0, dtypes.bfloat16, mask=full)
++                for col in range(0, self.tile_d, 128):
++                    rr.vstore(empty_out, col, zero, full)
++            for row in range(self.tile_vec_m):
++                mem_copy(tile_slice(half, (1, self.tile_d), (row, 0)), empty_out)
++        else:
++            # Small-head path: zero only the real head rows owned by this AIV
++            # half; the runtime-strided output must not be overwritten past N1.
++            count = max(self.head_count(), 1)
++            out_h0 = min(self.head_start(), self.num_heads - 1)
++            half = o_tile_gm[out_h0 : out_h0 + count, 0 : self.tile_d]
++            empty_out = Buffer(MemLoc.UB, dtypes.bfloat16, make_layout((1, self.tile_d)))
++            with vf(mode="simd"):
++                full, _ = rr.update_mask(128, elem_bits=16)
++                zero = rr.vdups(0.0, dtypes.bfloat16, mask=full)
++                for col in range(0, self.tile_d, 128):
++                    rr.vstore(empty_out, col, zero, full)
++            for row in range(count):
++                mem_copy(tile_slice(half, (1, self.tile_d), (row, 0)), empty_out)
++        if const_expr(lse_gm is not None):
++            if const_expr(zero_lse):
++                with vf(mode="simd"):
++                    mask, _ = rr.update_mask(self.tile_vec_m, elem_bits=32)
++                    rr.vstore(
++                        self.lse_ub, 0, rr.vdups(_FD_LSE_NEG_INF, dtypes.float32), mask
++                    )
++            elif const_expr(self.has_sinks):
++                # Keep lse_ub's producer on V, as in _finalize_lse_vf; using
++                # MTE2 here would change the shared buffer's event protocol.
++                self.load_sinks(sinks_gm)
++                with vf(mode="simd"):
++                    mask, _ = rr.update_mask(self.tile_vec_m, elem_bits=32)
++                    rr.vstore(self.lse_ub, 0, rr.vload(self.sinks_ub, 0), mask)
++            else:
++                with vf(mode="simd"):
++                    mask, _ = rr.update_mask(self.tile_vec_m, elem_bits=32)
++                    rr.vstore(self.lse_ub, 0, rr.vdups(0.0, dtypes.float32), mask)
++            self._store_lse(lse_gm, lse_base, self.lse_ub)
+ 
+     # Keep each FD VF in a separate JIT method: register/mask locals must not
+     # become loop-carried scalar values in a surrounding runtime loop.
+@@ -934,14 +1054,19 @@
+         )
+ 
+     @jit
+-    def fd_reduce(self, fd_o, fd_ms, fd_ub, out_gm, lse_gm, row, slot0, k, h0):
+-        # Reduce k normalized partials for the 32 heads beginning at h0.
++    def fd_reduce(self, fd_o, fd_ms, fd_ub, out_gm, lse_gm, row, slot0, k, sub, h0, count):
++        # Reduce k normalized partials for `count` heads beginning at h0.
+         # M = max(m_p); t_p = exp(m_p-M)*s_p; G = sum(t_p).
+         # O = sum((t_p/G)*O_p); LSE = M + log(G).
+         # Accumulate in metadata slot order for deterministic reassociation.
+         # After the barrier, reuse main-loop UB for max/sum and the output accumulator.
+         # weights remain in registers; res_o accumulates, fd_ub receives O parts.
+-        sub = h0 // self.tile_vec_m
++        #
++        # The FD workspace keeps the fixed 64-head slot stride (N1 // tile_vec_m
++        # slots per row) regardless of runtime head count, so `sub` selects the
++        # workspace half; but output/LSE are addressed with the actual num_heads
++        # and `count` (small-head path: two AIV halves cover [0, N1) seamlessly).
++        local_start = h0 - sub * ((self.num_heads + 1) // 2)
+         self._fd_init_acc()
+         ms_offset = slot0 * FD_MS_ELEMS
+         ms_count = k * FD_MS_ELEMS
+@@ -952,17 +1077,18 @@
+         )
+         ms_buf = self.fd_ms_ub.next_read()
+         for p in range(k):
+-            self._fd_acc_max_save(p, ms_buf)
++            self._fd_acc_max_save(p, ms_buf, sub)
+         for p in range(k):
+-            self._fd_acc_sum(p, ms_buf)
++            self._fd_acc_sum(p, ms_buf, sub)
+         # Optionally store LSE = M + log(G).
+         if const_expr(lse_gm is not None):
+-            self._fd_lse_to_ub(self.lse_ub.next_write())
++            self._fd_lse_to_ub(self.lse_ub.next_write(), local_start, count)
++            lse_base = row * self.num_heads + h0
+             mem_copy(
+-                tile_slice(lse_gm, (self.tile_vec_m,), (row * 2 + sub,)),
++                lse_gm[lse_base : lse_base + count,],
+                 from_tensor(
+                     self.lse_ub.next_read(), layout=make_layout((self.tile_vec_m,))
+-                ),
++                )[0:count,],
+             )
+         # Accumulate normalized partials using cached weights t_p/G.
+         mem_copy(
+@@ -984,17 +1110,14 @@
+                 ),
+             )
+             self._fd_acc_full(fd_ub.next_read(), p, False)
+-        # Cast the normalized result in place and write its 32-head tile.
++        # Cast the normalized result in place and write only the real head range.
+         # The pre-reduction barrier drained old MTE3 operations; the following
+         # V-to-MTE3 dependency still protects this newly computed output.
+         self._cast_output()
++        output_start = row * self.num_heads + h0
+         mem_copy(
+-            tile_slice(
+-                out_gm,
+-                (self.tile_vec_m, self.tile_d),
+-                (row * (N1 // self.tile_vec_m) + sub, 0),
+-            ),
+-            self.out_view,
++            out_gm[output_start : output_start + count, 0 : self.tile_d],
++            self.out_view[local_start : local_start + count, 0 : self.tile_d],
+         )
+ 
+     @jit
+@@ -1012,10 +1135,7 @@
+                 rr.vadd(rr.vlog(total, mask=mask), maximum, mask=mask),
+                 mask,
+             )
+-        mem_copy(
+-            tile_slice(lse_gm, (self.tile_vec_m,), (lse_base,)),
+-            from_tensor(self.lse_ub, layout=make_layout((self.tile_vec_m,))),
+-        )
++        self._store_lse(lse_gm, lse_base, self.lse_ub)
+ 
+     @jit
+     def _cast_output(self):
+@@ -1065,14 +1185,14 @@
+             rr.vmem_bar("vst_vld")
+ 
+     @jit
+-    def _fd_acc_max_save(self, p: int, lse_buf):
++    def _fd_acc_max_save(self, p: int, lse_buf, sub):
+         # Cache m_p and accumulate the global maximum; the next pass reuses
+         # the same weight slot for t_p = s_p * exp(m_p - M).
+         mp_buf = tile_slice(self.fd_mp_tb, (self.tile_vec_m, 1), (p, 0))
+         with vf(mode="simd"):
+             rowmask, _ = rr.update_mask(self.tile_vec_m, elem_bits=32)
+             mp = rr.vload(
+-                lse_buf, p * FD_MS_ELEMS + self.subblock_idx * self.tile_vec_m + 0
++                lse_buf, p * FD_MS_ELEMS + sub * self.tile_vec_m + 0
+             )
+             nm = rr.vmax(rr.vload(self.sm_max_tb[0], 0), mp, mask=rowmask)
+             rr.vstore(self.sm_max_tb[0], 0, nm, rowmask)
+@@ -1080,7 +1200,7 @@
+             rr.vmem_bar("vst_vld")
+ 
+     @jit
+-    def _fd_acc_sum(self, p: int, lse_buf):
++    def _fd_acc_sum(self, p: int, lse_buf, sub):
+         # Bulk max/sum landing: t_p = s_p·exp(m_p−M); G += t_p. Cache t_p.
+         # Reuse cached m_p for t_p, then form t_p/G during output accumulation.
+         mp_buf = tile_slice(self.fd_mp_tb, (self.tile_vec_m, 1), (p, 0))
+@@ -1091,7 +1211,7 @@
+             )
+             t = rr.vmul(
+                 rr.vload(
+-                    lse_buf, p * FD_MS_ELEMS + self.subblock_idx * self.tile_vec_m + 64
++                    lse_buf, p * FD_MS_ELEMS + sub * self.tile_vec_m + 64
+                 ),
+                 e,
+                 mask=rowmask,
+@@ -1102,7 +1222,7 @@
+             rr.vmem_bar("vst_vld")
+ 
+     @jit
+-    def _fd_lse_to_ub(self, lse_buf):
++    def _fd_lse_to_ub(self, lse_buf, local_start, count):
+         # lse_ub ← M + log(G)
+         with vf(mode="simd"):
+             rowmask, _ = rr.update_mask(self.tile_vec_m, elem_bits=32)
+@@ -1111,7 +1231,11 @@
+                 rr.vload(self.sm_max_tb[0], 0),
+                 mask=rowmask,
+             )
+-            rr.vstore(lse_buf, 0, lse, rowmask)
++            # MTE3 requires an aligned UB source, even when the library
++            # assigns a single unaligned head. Gather to the buffer origin.
++            selected = rr.vgather_reg(lse, rr.varange(local_start, dtypes.uint32))
++            output_mask, _ = rr.update_mask(count, elem_bits=32)
++            rr.vstore(lse_buf, 0, selected, output_mask)
+ 
+     @jit
+     def _fd_acc_full(self, fd_ub, p: int, first: cannbot_dsl.Constexpr[bool]):
+@@ -1207,12 +1331,13 @@
+ class MqsmlaKernel:
+     """Device attention pipeline; tensor views and launch live in _run_mqsmla."""
+ 
+-    def __init__(self, tile_cube_m, tile_vec_m, tile_n, has_cmp=False):
++    def __init__(self, tile_cube_m, tile_vec_m, tile_n, has_cmp=False, full_heads=True):
+         self.tile_cube_m = tile_cube_m
+         self.tile_vec_m = tile_vec_m
+         self.tile_n = tile_n
+         self.tile_d = D
+         self.has_cmp = has_cmp
++        self.full_heads = full_heads
+         # Cross-core chains: QK (AIC to AIV, depth 1), P (AIV to AIC, depth 1),
+         # and PV (AIC to AIV, depth 1). UB shapes cover one AIV; P covers both halves.
+ 
+@@ -1221,7 +1346,7 @@
+ 
+         self.sinks_span = tile_vec_m
+ 
+-        self.matmul = Matmul(tile_cube_m, tile_vec_m, tile_n)
++        self.matmul = Matmul(tile_cube_m, tile_vec_m, tile_n, full_heads=full_heads)
+         self.p_l1 = self.matmul.p_l1
+         self.kvcache = Kvcache()
+ 
+@@ -1263,6 +1388,11 @@
+         self._lse = softmax_lse
+         self._ori_topk_length = ori_topk_length
+         self._cmp_topk_length = cmp_topk_length
++        # Runtime head count (resolved from the [1, N1] sinks view; DS41 always
++        # has sinks) and the number of query rows T. The small-head path reshapes
++        # the flattened [T*N1, D] Q into [T, N1, D] using these.
++        self._num_heads = sinks_gm.shape[1]
++        self._query_rows = ori_idx_gm.shape[0]
+ 
+         self._cu_q = cu_seqlens_q
+ 
+@@ -1418,14 +1548,16 @@
+         for m_seq in range(0, row_count):
+             m_idx = self._m_idx(m_seq)
+             if self._n_end_rt(m_idx) == 0:
+-                o_tile = tile_slice(
+-                    self._out, (self.tile_cube_m, self.tile_d), (m_idx, 0)
+-                )
++                o_tile = self.output_view(m_seq)
+                 lse_base = (
+                     m_idx * 2 + self.subblock_idx
+                     if const_expr(self._lse is not None)
+                     else None
+                 )
++                if const_expr(self._lse is not None and not self.full_heads):
++                    lse_base = m_idx * self.num_heads() + self.subblock_idx * (
++                        (self.num_heads() + 1) // 2
++                    )
+                 self.vector.finalize_empty(o_tile, self._sinks, self._lse, lse_base)
+ 
+         # The uniform fd_any field gates synchronization and reduction on every core.
+@@ -1453,6 +1585,11 @@
+                 fd_ws = _i64(metadata_gm, fd_metadata_base + FD_WORKSPACE_IDX_INDEX)
+                 fd_k = _i64(metadata_gm, fd_metadata_base + FD_WORKSPACE_NUM_INDEX)
+                 fd_h0 = _i64(metadata_gm, fd_metadata_base + FD_M_START_INDEX)
++                # FD_M_NUM is the runtime head count for this AIV's FD task.
++                # Small-head path: the two AIVs cover [0, N1) via [0,4)/[4,8);
++                # full-head path: [0,32)/[32,64). Keeps the fixed 64-head FD
++                # workspace slot stride while writing only the real head range.
++                fd_heads = _i64(metadata_gm, fd_metadata_base + FD_M_NUM_INDEX)
+                 fd_o, fd_ms = self._fd_workspace_views()
+                 if self._fd_async == 1:
+                     ready_word = _FD_READY_BASE + (fd_ws // 2) * 2 + self.subblock_idx
+@@ -1460,19 +1597,36 @@
+                     # Consume this launch's notification. The next launch may reuse
+                     # metadata, so it must not observe the previous ready value.
+                     vec_store_bypass(metadata_gm.ptr((ready_word,)), dtypes.int32(0))
+-                # Both parts are staged before readiness; consume the existing GM
+-                # workspace without reacquiring an already released C2V output slot.
+-                self.vector.fd_reduce(
+-                    fd_o,
+-                    fd_ms,
+-                    self.vector.fd_ub,
+-                    self._out,
+-                    self._lse,
+-                    fd_row,
+-                    fd_ws,
+-                    fd_k,
+-                    fd_h0,
+-                )
++                # Library FD scheduling may assign arbitrary head ranges, including
++                # ranges that cross the two staged AIV halves. Split the task range
++                # [fd_h0, fd_h0+fd_heads) at half_heads and reduce each contiguous
++                # sub-range with the workspace half `sub` that owns it.
++                head = fd_h0
++                head_end = fd_h0 + fd_heads
++                half_heads = (self.num_heads() + 1) // 2
++                while head < head_end:
++                    sub = (
++                        dtypes.int64(0) if head < half_heads else dtypes.int64(1)
++                    )
++                    chunk_end = min(
++                        head_end, half_heads if sub == 0 else self.num_heads()
++                    )
++                    # Both parts are staged before readiness; consume the existing GM
++                    # workspace without reacquiring an already released C2V output slot.
++                    self.vector.fd_reduce(
++                        fd_o,
++                        fd_ms,
++                        self.vector.fd_ub,
++                        self._out,
++                        self._lse,
++                        fd_row,
++                        fd_ws,
++                        fd_k,
++                        sub,
++                        head,
++                        chunk_end - head,
++                    )
++                    head = chunk_end
+ 
+     @staticmethod
+     def _scale_idx(grp_lane, base: int, m16):
+@@ -1512,12 +1666,14 @@
+             self.tile_d,
+             self.subblock_idx,
+             sinks_span=self.sinks_span,
++            full_heads=self.full_heads,
++            has_sinks=True,
++            num_heads=self.num_heads(),
+         )
+ 
+-        mem_copy(
+-            self.vector.sinks_ub,
+-            tile_slice(self._sinks, (1, self.sinks_span), (0, self.subblock_idx)),
+-        )
++        # Load sinks into the UB staging buffer; full-head vs small-head head
++        # ranges are handled inside Vector.load_sinks (avoids reading past N1).
++        self.vector.load_sinks(self._sinks)
+ 
+         # The existing scalar PA path accepts runtime page sizes and does not
+         # allocate an on-chip buffer proportional to the block-table capacity.
+@@ -1743,6 +1899,8 @@
+         ori_hint, cmp_hint = dtypes.int32(0), dtypes.int32(0)
+         if const_expr(self.has_cmp and _addr_vec_mode() != "off"):
+             query_count = self._q.shape[0] // self.tile_cube_m
++            if const_expr(not self.full_heads):
++                query_count = self._query_rows
+             cmp_hint = (
+                 dtypes.int32(0)
+                 if query_count >= self._b_rt * _KV_L2_PREFILL_MIN_QUERIES
+@@ -2639,10 +2797,29 @@
+             m_seq = m_seq if end > begin else m_seq + 1
+         return m_seq
+ 
++    def num_heads(self):
++        if self._sinks is not None:
++            return self._sinks.shape[1]
++        return self._num_heads
++
+     def query_view(self, m_seq):
+-        return self._q.view(
+-            self._q.shape[0] // self.tile_cube_m, self.tile_cube_m, self.tile_d
+-        )[self._m_idx(m_seq), None, None]
++        if const_expr(self.full_heads):
++            return self._q.view(
++                self._q.shape[0] // self.tile_cube_m, self.tile_cube_m, self.tile_d
++            )[self._m_idx(m_seq), None, None]
++        # Small-head path: flattened [T*N1, D] Q -> [T, N1, D], index by query row.
++        return self._q.view(self._query_rows, self.num_heads(), self.tile_d)[
++            self._m_idx(m_seq), None, None
++        ]
++
++    def output_view(self, m_seq):
++        if const_expr(self.full_heads):
++            return tile_slice(
++                self._out, (self.tile_cube_m, self.tile_d), (self._m_idx(m_seq), 0)
++            )
++        return self._out.view(self._query_rows, self.num_heads(), self.tile_d)[
++            self._m_idx(m_seq), None, None
++        ].view(self.num_heads(), self.tile_d)
+ 
+     @jit
+     def pipeline_cube(self, row_count, s2_end):
+@@ -2819,6 +2996,11 @@
+             if const_expr(self._lse is not None)
+             else None
+         )
++        # Small-head path: LSE is addressed with the runtime head count.
++        if const_expr(self._lse is not None and not self.full_heads):
++            lse_tile_base = o_row_tile * self.num_heads() + self.subblock_idx * (
++                (self.num_heads() + 1) // 2
++            )
+         # LSE coordinates count 32-element tiles: flat offset m_idx*64 + aiv_id*32.
+         if is_last == 1:
+             split_count = (
+@@ -2862,9 +3044,7 @@
+                     self.vector.update_o(half, True, True, exp_idx, sum_idx, True)
+                 else:
+                     self.vector.update_o(half, False, True, exp_idx, sum_idx, True)
+-                o_tile_gm = tile_slice(
+-                    self._out, (self.tile_cube_m, self.tile_d), (o_row_tile, 0)
+-                )
++                o_tile_gm = self.output_view(m_seq)
+                 self.vector.finalize_o(
+                     o_tile_gm, half, sum_idx, lse_gm=self._lse, lse_base=lse_tile_base
+                 )
+@@ -2945,9 +3125,11 @@
+             "Invalid input: q must be a BF16 TND tensor with shape [T1, N1, 512]"
+         )
+     rows, n1 = int(q.shape[0]), int(q.shape[1])
+-    if n1 != N1:
++    # DS41 first release publicly opens N1 in {8, 64}. Other values are rejected
++    # at the host gate even though the 32-bucket binary could compile 1..32.
++    if n1 not in (8, N1):
+         raise ValueError(
+-            f"N1 must be {N1} (the only supported query-head count), got {n1}"
++            f"N1 must be 8 or {N1} (supported query-head counts in this release), got {n1}"
+         )
+     if rows <= 0:
+         raise ValueError("Invalid input: q must contain at least one token")
+@@ -3046,7 +3228,7 @@
+         raise ValueError(
+             "Invalid input: metadata is required and is never synthesized: generate it with "
+             "mixed_quant_sparse_flash_mla_metadata(ori_topk_length, cmp_topk_length, "
+-            "num_heads_q=64, num_heads_kv=1, head_dim=512, quant_mode=1, has_cmp_kv=...) and pass "
++            "num_heads_q in {8, 64}, num_heads_kv=1, head_dim=512, quant_mode=1, has_cmp_kv=...) and pass "
+             "the result in (two-stage call)"
+         )
+     if not isinstance(metadata, torch.Tensor):
+@@ -3171,9 +3353,18 @@
+     softmax_scale: dtypes.float32,
+     batch_consistency: dtypes.int32,
+     addr_ws_gm: Tensor,
++    head_bucket: cannbot_dsl.Constexpr[int] = 64,
+ ):
+     # Construct the pipeline inside the device trace, as the class launcher does.
+-    op = MqsmlaKernel(N1, N1 // 2, TILE_N, pa_phys_cmp_gm is not None)
++    # head_bucket selects the compile-time tile specialization: 64 -> the static
++    # 64/32 full-head path; 32 -> the 32/16 small-head path (full_heads=False).
++    # The binary is specialized per bucket through the compile/cache key, so this
++    # Constexpr is constant within one compiled variant.
++    tile_m = 64 if head_bucket == 64 else 32
++    op = MqsmlaKernel(
++        tile_m, tile_m // 2, TILE_N, pa_phys_cmp_gm is not None,
++        full_heads=(head_bucket == 64),
++    )
+     op(
+         out_gm,
+         q_gm,
+@@ -3197,7 +3388,7 @@
+ 
+ 
+ @lru_cache(maxsize=None)
+-def _profiled_mqsmla_kernel(has_cmp, has_ori_length, has_cmp_length, has_lse):
++def _profiled_mqsmla_kernel(has_cmp, has_ori_length, has_cmp_length, has_lse, head_bucket):
+     # Only present Tensor arguments can be reported. Scratch buffers are internal.
+     inputs = (
+         "q_gm",
+@@ -3243,6 +3434,7 @@
+     softmax_scale: dtypes.float32 = 1.0,
+     batch_consistency: dtypes.int32 = 0,
+     addr_ws_gm: Tensor = None,
++    head_bucket: cannbot_dsl.Constexpr[int] = 64,
+ ):
+     """Adapt dynamic tensor views and launch the device kernel from a JIT entry."""
+     # Adapt DSL views during tracing without torch data conversions.
+@@ -3279,6 +3471,7 @@
+         ori_len_gm is not None,
+         cmp_len_gm is not None,
+         lse_gm is not None,
++        head_bucket,
+     )
+     # Each core has two FD staging slots; workspace capacity determines the dynamic launch grid.
+     blocks = workspace_gm.shape[0] // WS_BYTES_PER_CORE
+@@ -3301,6 +3494,7 @@
+         softmax_scale,
+         batch_consistency,
+         addr_ws_gm,
++        head_bucket,
+     )
+ 
+ 
+@@ -3312,8 +3506,24 @@
+         _COMPILED_KERNELS.clear()
+ 
+ 
+-def _select_addr_mode(ori_kv, ori_bt, ori_idx, cmp_kv, cmp_bt, cmp_idx):
++def _head_bucket(num_heads):
++    # DS41 first release publicly opens num_heads_q in {8, 64}. The 32 bucket
++    # compiles a dynamic N1 in 1..32 (serving 8 today, 1..32 later); the 64
++    # bucket keeps the static 64-head binary. The upstream 63 bucket (33..63
++    # heads) is intentionally not compiled/exported in this DS41 release; the
++    # host validation gate rejects anything outside {8, 64} before reaching here.
++    if num_heads == 64:
++        return 64
++    return 32
++
++
++def _select_addr_mode(ori_kv, ori_bt, ori_idx, cmp_kv, cmp_bt, cmp_idx, num_heads=64):
+     """Select staging and address units; K/page widths remain dynamic in AOT."""
++    # The local/pipe/local32/pipe32 address-prepass optimizations assume the
++    # static 64-head layout. Small heads (N1=8) must use the general scalar path
++    # so no 64-only optimization is opened for them (spec constraint 6).
++    if num_heads != 64:
++        return "off"
+     dense = _addr_vec_eligible(ori_kv, ori_bt, ori_idx, cmp_kv, cmp_bt, cmp_idx)
+ 
+     def supports_units32(kv, row_bytes):
+@@ -3368,6 +3578,7 @@
+     cmp_block_table=None,
+     cmp_topk_length=None,
+     lse=None,
++    num_heads=64,
+ ):
+     """Cache dynamic executables by optional inputs and address representation."""
+     addr_mode = _select_addr_mode(
+@@ -3377,6 +3588,7 @@
+         cmp_kv,
+         cmp_block_table,
+         cmp_sparse_indices,
++        num_heads=num_heads,
+     )
+     return _get_compiled_variant(
+         cmp_kv is not None,
+@@ -3384,6 +3596,7 @@
+         cmp_topk_length is not None,
+         lse is not None,
+         addr_mode,
++        head_bucket=_head_bucket(num_heads),
+     )
+ 
+ 
+@@ -3393,11 +3606,20 @@
+     has_cmp_length,
+     has_lse,
+     addr_mode,
++    head_bucket=64,
+ ):
+     """Share compilation, caching and address-mode lifetime with AOT export."""
+     if addr_mode not in _ADDR_VEC_MODES:
+         raise ValueError(f"Unsupported address mode: {addr_mode}")
+-    key = (has_cmp, has_ori_length, has_cmp_length, has_lse, addr_mode)
++    # Only the static 64-head bucket may use the vectorized address prepass; the
++    # 32-bucket small-head binary is always compiled in the general "off" path.
++    if head_bucket != 64 and addr_mode != "off":
++        raise ValueError(
++            f"head_bucket={head_bucket} requires addr_mode='off', got {addr_mode}"
++        )
++    # head_bucket is part of the cache key so N1=8 and N1=64 never share a binary
++    # (spec constraint 7): different tile sizes and full_heads specialization.
++    key = (has_cmp, has_ori_length, has_cmp_length, has_lse, addr_mode, head_bucket)
+     with _COMPILED_KERNEL_LOCK:
+         compiled = _COMPILED_KERNELS.get(key)
+         if compiled is not None:
+@@ -3422,8 +3644,15 @@
+     has_cmp_length,
+     has_lse,
+     addr_mode,
++    head_bucket=64,
+ ):
+     """Declare the dynamic signature; the caller holds the compilation lock."""
++    # The 64 bucket keeps the static N1=64 dimension; the 32 bucket declares a
++    # dynamic N1 in 1..32 so one binary serves any small head count (8 today).
++    if head_bucket == 64:
++        heads = N1
++    else:
++        heads = Dim("N1", min=1, max=head_bucket)
+     rows = Dim("T1", min=1)
+     batch = Dim("B", min=1)
+     ori_block_size = Dim("ORI_BS", min=1, max=_MAX_PA_BLOCK_SIZE)
+@@ -3441,7 +3670,7 @@
+     i32 = dtypes.int32
+     # Argument order matches _run_mqsmla, including absent optional tensors.
+     specs = (
+-        TensorSpec((rows, N1, D), dtypes.bfloat16),
++        TensorSpec((rows, heads, D), dtypes.bfloat16),
+         TensorSpec(
+             (Dim("ORI_PAGES", min=1), ori_block_size, N2, KV_ROW_BYTES_ORI),
+             dtypes.uint8,
+@@ -3450,8 +3679,8 @@
+         TensorSpec((rows, N2, ori_slots), i32),
+         TensorSpec((batch, ori_table_width), i32),
+         TensorSpec((rows, N2), i32) if has_ori_length else None,
+-        TensorSpec((rows, N1, D), dtypes.bfloat16),
+-        TensorSpec((N1,), dtypes.float32),
++        TensorSpec((rows, heads, D), dtypes.bfloat16),
++        TensorSpec((heads,), dtypes.float32),
+         TensorSpec((batch + 1,), i32),
+         TensorSpec((MQSMLA_METADATA_TOTAL_SIZE,), i32),
+         TensorSpec((workspace_bytes,), dtypes.uint8),
+@@ -3465,14 +3694,16 @@
+         TensorSpec((rows, N2, cmp_slots), i32) if has_cmp else None,
+         TensorSpec((batch, cmp_table_width), i32) if has_cmp else None,
+         TensorSpec((rows, N2), i32) if has_cmp_length else None,
+-        TensorSpec((N2, rows, N1), dtypes.float32) if has_lse else None,
++        TensorSpec((N2, rows, heads), dtypes.float32) if has_lse else None,
+         dtypes.float32,
+         i32,
+         TensorSpec((Dim("ADDR_WS_BYTES", min=1),), dtypes.uint8)
+         if addr_mode != "off"
+         else None,
+     )
+-    return cannbot_dsl.compile(_run_mqsmla, *specs)
++    # head_bucket is passed as a trailing Constexpr, binding _run_mqsmla's
++    # `head_bucket: Constexpr[int]` and specializing the kernel tiles per bucket.
++    return cannbot_dsl.compile(_run_mqsmla, *specs, head_bucket)
+ 
+ 
+ def mixed_quant_sparse_flash_mla(
+@@ -3520,6 +3751,8 @@
+         layout_q=layout_q,
+         layout_kv=layout_kv,
+     )
++    # Runtime Q head count: DS41 first release gates N1 in {8, 64}.
++    n1 = q.shape[1]
+     for name, tensor, shape, dtype in (
+         ("out", out, tuple(q.shape), torch.bfloat16),
+         ("lse", lse, (N2, q.shape[0], q.shape[1]), torch.float32),
+@@ -3547,6 +3780,7 @@
+         cmp_kv,
+         cmp_block_table,
+         cmp_sparse_indices,
++        num_heads=n1,
+     )
+     if addr_mode != "off":
+         columns = _addr_tab_w(ori_sparse_indices.shape[2])
+@@ -3590,6 +3824,7 @@
+         cmp_block_table,
+         cmp_topk_length,
+         lse if return_softmax_lse else None,
++        num_heads=n1,
+     )
+     # AOT fixes absent Tensor parameters at compile time and removes them from
+     # the runtime signature. Remaining Tensor arguments keep their order.
+@@ -3614,20 +3849,27 @@
+     """Collect optional-input/addressing variants with dynamic shapes."""
+     clear_caches()
+     try:
+-        for has_cmp in (True, False):
+-            cmp_lengths = (True, False) if has_cmp else (False,)
+-            for has_ori_length, has_cmp_length, has_lse, addr_mode in product(
+-                (True, False),
+-                cmp_lengths,
+-                (True, False),
+-                _ADDR_VEC_MODES,
+-            ):
+-                _get_compiled_variant(
+-                    has_cmp,
+-                    has_ori_length,
+-                    has_cmp_length,
+-                    has_lse,
+-                    addr_mode,
+-                )
++        # Export both head buckets: the static 64-head path (all address modes)
++        # and the 32-bucket small-head path, which is only compiled in the general
++        # "off" address mode (spec constraints 6 and 8). SWA/CSA length structures
++        # and LSE-on/off are mirrored for both buckets.
++        for head_bucket in (64, 32):
++            addr_modes = _ADDR_VEC_MODES if head_bucket == 64 else ("off",)
++            for has_cmp in (True, False):
++                cmp_lengths = (True, False) if has_cmp else (False,)
++                for has_ori_length, has_cmp_length, has_lse, addr_mode in product(
++                    (True, False),
++                    cmp_lengths,
++                    (True, False),
++                    addr_modes,
++                ):
++                    _get_compiled_variant(
++                        has_cmp,
++                        has_ori_length,
++                        has_cmp_length,
++                        has_lse,
++                        addr_mode,
++                        head_bucket=head_bucket,
++                    )
+     finally:
+         clear_caches()

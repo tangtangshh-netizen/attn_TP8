@@ -1,0 +1,39 @@
+type: clause
+clause_id: MQ-06
+clause_title: Scale 计算、rounding、饱和与尾块精度正确
+status: SUSPICIOUS
+confidence: LOW
+problem_desc: 正式测试的量化 KV 仅来自固定 seed 的正态随机输入，未覆盖 MQ-06 证据要求中的全零 block、极值、溢出或下溢及异常码点，也缺少独立的
+  group32/group16 往返反量化对拍。最终 attention 输出的 99.5% 合格率不能证明这些量化边界的 scale、rounding、饱和和
+  packed lane 行为正确。
+code_snippet:
+  file_path: /home/s00910136/tilelang_adapt/cannbot_gen_workdir/mixed_quant_sparse_flash_mla/test_mixed_quant_sparse_flash_mla.py
+  start_line: 67
+  end_line: 72
+  code: "def _run_case(case, make_ref):\n    inputs, ref = make_ref()\n    packed\
+    \ = golden.pack_pa_layout(ref, block_size=64)\n    expected_out, expected_lse\
+    \ = golden.mqsmla_cpu_benchmark(\n        ref, return_softmax_lse=True\n    )\n"
+evidence:
+  positive:
+  - type: 规范直接违反
+    score: 40
+    desc: 正式文件中的 C1、C2、C3、C4、C5 和 WIDTH130 均调用 golden.make_inputs 生成普通随机 KV；全文没有零
+      scale block、FP8/FP4 极值、饱和、下溢、NaN 或异常 packed nibble 的定向构造，不满足本条例证据要求列出的边界覆盖。
+  - type: 可达数据流
+    score: 20
+    desc: 关联 golden 的 make_inputs 仅接受 dist=norm（mqsmla_golden.py L369-L374），并在 L406-L411
+      通过 randn 乘 0.5 后执行 quantize_group；正式测试没有改写这些 KV data/scale，因此上述普通随机路径是所有精度用例的实际输入来源，零块和极值值域未进入被测
+      kernel。
+  negative:
+  - type: 防御存在
+    score: -20
+    desc: C2/C4（正式测试 L269-L305、L323-L338）同时覆盖 ORI E4M3 group32 与 CMP E2M1 group16，随机数据包含正负值，并通过
+      CPU reference 比较最终 out/LSE；C4 的 ORI length=17、CMP length=37 及 WIDTH130 覆盖部分
+      index tile。这些检查只覆盖普通值域和部分前缀，不能排除零块及极值问题。D=512 可被 32 和 16 整除，因此不存在量化 group 维度的非整尾块。
+  confidence_value: 40%
+fix_suggestion: 增加直接针对 record 解码和反量化的 fp32 reference 用例，显式构造全零 block、正负最大值、会触发饱和或下溢的值、FP8
+  特殊码点以及全部 E2M1 nibble，并逐 group 比较 scale、码值和 BF16 反量化结果；保留现有随机端到端及部分 tile 用例。
+group_name: G08
+rule_file: tilelang-moe-quant.md
+canonical_id: tilelang-moe-quant/MQ-06
+submission_key: G08::tilelang-moe-quant/MQ-06

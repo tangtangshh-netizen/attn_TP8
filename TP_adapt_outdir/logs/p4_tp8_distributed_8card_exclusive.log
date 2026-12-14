@@ -1,0 +1,118 @@
+[rank 3] === ORI_SPARSE small start ===
+[rank 2] === ORI_SPARSE small start ===
+[rank 1] === ORI_SPARSE small start ===
+[rank 0] === ORI_SPARSE small start ===
+[rank 7] === ORI_SPARSE small start ===
+[rank 6] === ORI_SPARSE small start ===
+[rank 5] === ORI_SPARSE small start ===
+[rank 4] === ORI_SPARSE small start ===
+[n1=8 shard=4 mode=ORI_SPARSE] fdUsedVecNum=0 max_abs=0 meta=155.9ms comp=5019.5ms
+[n1=8 shard=3 mode=ORI_SPARSE] fdUsedVecNum=0 max_abs=0 meta=172.0ms comp=5015.0ms
+[n1=8 shard=6 mode=ORI_SPARSE] fdUsedVecNum=0 max_abs=0 meta=162.4ms comp=5033.3ms
+[n1=8 shard=0 mode=ORI_SPARSE] fdUsedVecNum=0 max_abs=0 meta=158.8ms comp=5071.6ms
+[n1=8 shard=7 mode=ORI_SPARSE] fdUsedVecNum=0 max_abs=0 meta=165.3ms comp=5087.8ms
+[n1=8 shard=2 mode=ORI_SPARSE] fdUsedVecNum=0 max_abs=0 meta=161.3ms comp=5104.7ms
+[n1=8 shard=1 mode=ORI_SPARSE] fdUsedVecNum=0 max_abs=0 meta=196.5ms comp=5074.4ms
+[n1=8 shard=5 mode=ORI_SPARSE] fdUsedVecNum=0 max_abs=0.000244141 meta=165.1ms comp=5110.6ms
+[n1=64 shard=None mode=ORI_SPARSE] fdUsedVecNum=0 max_abs=0.000244141 meta=0.3ms comp=3541.2ms
+[rank0]: Traceback (most recent call last):
+[rank0]:   File "/home/s00910136/tilelang_adapt/TP_adapt_outdir/tests/tp8_distributed_8card.py", line 206, in <module>
+[rank0]:     main()
+[rank0]:   File "/home/s00910136/tilelang_adapt/TP_adapt_outdir/tests/tp8_distributed_8card.py", line 141, in main
+[rank0]:     eq_pass = bf16_pass(
+[rank0]:               ^^^^^^^^^^
+[rank0]:   File "/home/s00910136/tilelang_adapt/TP_adapt_outdir/tests/tp8_harness.py", line 187, in bf16_pass
+[rank0]:     diff = (a - g).abs()
+[rank0]:             ~~^~~
+[rank0]: RuntimeError: Expected all tensors to be on the same device. Expected NPU tensor, please check whether the input tensor device is correct.
+[rank0]: [ERROR] 2026-12-13-15:41:24 (PID:49455, Device:0, RankID:0) ERR01002 OPS invalid type
+W1213 15:41:28.900000 49436 site-packages/torch/distributed/elastic/multiprocessing/api.py:1028] Sending process 49456 closing signal SIGTERM
+W1213 15:41:28.902000 49436 site-packages/torch/distributed/elastic/multiprocessing/api.py:1028] Sending process 49457 closing signal SIGTERM
+W1213 15:41:28.902000 49436 site-packages/torch/distributed/elastic/multiprocessing/api.py:1028] Sending process 49458 closing signal SIGTERM
+W1213 15:41:28.902000 49436 site-packages/torch/distributed/elastic/multiprocessing/api.py:1028] Sending process 49459 closing signal SIGTERM
+W1213 15:41:28.902000 49436 site-packages/torch/distributed/elastic/multiprocessing/api.py:1028] Sending process 49460 closing signal SIGTERM
+W1213 15:41:28.902000 49436 site-packages/torch/distributed/elastic/multiprocessing/api.py:1028] Sending process 49461 closing signal SIGTERM
+W1213 15:41:28.902000 49436 site-packages/torch/distributed/elastic/multiprocessing/api.py:1028] Sending process 49462 closing signal SIGTERM
+E1213 15:41:29.067000 49436 site-packages/torch/distributed/elastic/multiprocessing/api.py:1002] failed (exitcode: 1) local_rank: 0 (pid: 49455) of binary: /usr/local/python3.12.13/bin/python3
+Traceback (most recent call last):
+  File "/usr/local/python3.12.13/bin/torchrun", line 6, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 367, in wrapper
+    return f(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/run.py", line 1028, in main
+    run(args)
+  File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/run.py", line 1019, in run
+    elastic_launch(
+  File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/launcher/api.py", line 194, in __call__
+    return launch_agent(
+           ^^^^^^^^^^^^^
+  File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/launcher/api.py", line 383, in launch_agent
+    raise ChildFailedError(
+torch.distributed.elastic.multiprocessing.errors.ChildFailedError: 
+============================================================
+tp8_distributed_8card.py FAILED
+------------------------------------------------------------
+Failures:
+[1]:
+  time      : 2026-12-13_15:41:29
+  host      : ascend-950pr-228-2-2
+  rank      : 1 (local_rank: 1)
+  exitcode  : -15 (pid: 49456)  (SIGTERM)
+  error_file: <N/A>
+  traceback : Signal 15 (SIGTERM) received by PID 49456
+[2]:
+  time      : 2026-12-13_15:41:29
+  host      : ascend-950pr-228-2-2
+  rank      : 2 (local_rank: 2)
+  exitcode  : -15 (pid: 49457)  (SIGTERM)
+  error_file: <N/A>
+  traceback : Signal 15 (SIGTERM) received by PID 49457
+[3]:
+  time      : 2026-12-13_15:41:29
+  host      : ascend-950pr-228-2-2
+  rank      : 3 (local_rank: 3)
+  exitcode  : -15 (pid: 49458)  (SIGTERM)
+  error_file: <N/A>
+  traceback : Signal 15 (SIGTERM) received by PID 49458
+[4]:
+  time      : 2026-12-13_15:41:29
+  host      : ascend-950pr-228-2-2
+  rank      : 4 (local_rank: 4)
+  exitcode  : -15 (pid: 49459)  (SIGTERM)
+  error_file: <N/A>
+  traceback : Signal 15 (SIGTERM) received by PID 49459
+[5]:
+  time      : 2026-12-13_15:41:29
+  host      : ascend-950pr-228-2-2
+  rank      : 5 (local_rank: 5)
+  exitcode  : -15 (pid: 49460)  (SIGTERM)
+  error_file: <N/A>
+  traceback : Signal 15 (SIGTERM) received by PID 49460
+[6]:
+  time      : 2026-12-13_15:41:29
+  host      : ascend-950pr-228-2-2
+  rank      : 6 (local_rank: 6)
+  exitcode  : -15 (pid: 49461)  (SIGTERM)
+  error_file: <N/A>
+  traceback : Signal 15 (SIGTERM) received by PID 49461
+[7]:
+  time      : 2026-12-13_15:41:29
+  host      : ascend-950pr-228-2-2
+  rank      : 7 (local_rank: 7)
+  exitcode  : -15 (pid: 49462)  (SIGTERM)
+  error_file: <N/A>
+  traceback : Signal 15 (SIGTERM) received by PID 49462
+------------------------------------------------------------
+Root Cause (first observed failure):
+[0]:
+  time      : 2026-12-13_15:41:28
+  host      : ascend-950pr-228-2-2
+  rank      : 0 (local_rank: 0)
+  exitcode  : 1 (pid: 49455) 
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+============================================================
+[ERROR] 2026-12-13-15:41:29 (PID:49436, Device:-1, RankID:-1) ERR99999 UNKNOWN application exception
+EXIT=1

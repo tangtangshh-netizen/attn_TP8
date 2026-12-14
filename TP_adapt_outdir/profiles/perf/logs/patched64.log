@@ -1,0 +1,7 @@
+[perf rank 0] ops=/usr/local/python3.12.13/lib/python3.12/site-packages/ops/__init__.py n1=64 device=npu:0 iters=30
+[perf rank 0] b1_s1        T=  1 fd= 0 meta=0.030ms op=0.313ms combined=0.344ms
+[perf rank 0] b8_s1        T=  8 fd= 0 meta=0.035ms op=0.313ms combined=0.344ms
+[perf rank 0] b16_s6       T= 96 fd= 0 meta=0.036ms op=0.327ms combined=0.355ms
+[perf rank 0] fd_b1_s32    T= 32 fd=44 meta=0.035ms op=0.314ms combined=0.344ms
+[perf rank 0] wrote /home/s00910136/tilelang_adapt/TP_adapt_outdir/profiles/perf/results/patched64_n164_rank0.json
+EXIT=0

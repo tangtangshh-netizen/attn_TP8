@@ -1,0 +1,45 @@
+type: clause
+clause_id: '3'
+clause_title: 确保有符号整数运算不溢出
+status: SUSPICIOUS
+confidence: LOW
+problem_desc: 无法在已核实的公开输入范围内排除 IR 有符号整数中间值溢出。rows、heads、index_width、 padded_width、batch、table_width
+  和 page_size 来自未设公开上界的 tensor shape， 分别参与 programs=rows*padded_width、programs=rows*heads、pid
+  拆分、tile start 及 workspace/KV 地址计算。当前材料没有给出 T、K_o/K_c、B、W、pages 的最大 shape， 也没有核实这些表达式
+  lowering 后的 operand dtype，因此不能确认乘法/加法在溢出前已扩宽； 需补充公开最大 shape 与 IR dtype 证据。
+code_snippet:
+  file_path: /home/s00910136/tilelang_adapt/cannbot_gen_workdir/mixed_quant_sparse_flash_mla/mixed_quant_sparse_flash_mla.py
+  start_line: 287
+  end_line: 304
+  code: "programs = rows * heads\ntotal_width = ori_width + (cmp_width if has_cmp\
+    \ else 0)\nori_tiles = (ori_width + TILE_N - 1) // TILE_N\ncmp_tiles = (cmp_width\
+    \ + TILE_N - 1) // TILE_N if has_cmp else 0\n\n@T.prim_func\ndef row_head_attention(\n\
+    \    q: T.Tensor((rows, heads, HEAD_DIM), \"bfloat16\"),\n    kv: T.Tensor((rows,\
+    \ total_width, HEAD_DIM), \"bfloat16\"),\n    ori_lengths: T.Tensor((rows, 1),\
+    \ \"int32\"),\n    cmp_lengths: T.Tensor((rows, 1), \"int32\"),\n    sinks: T.Tensor((heads,),\
+    \ \"float32\"),\n    out: T.Tensor((rows, heads, HEAD_DIM), \"bfloat16\"),\n \
+    \   lse: T.Tensor((1, rows, heads), \"float32\"),\n):\n    with T.Kernel(programs)\
+    \ as pid:\n        row = pid // heads\n        head = pid % heads\n"
+evidence:
+  positive:
+  - type: 上下文防御缺失
+    score: 20
+    desc: 公开入口 L495-L505 直接从 q/indices 取得 rows、heads、ori_width、cmp_width， L535-L543
+      计算 padded/total width，但未给出或校验 T/K 的最大边界； _run_side_gather L402-L425 同样未限制 batch、table_width、page_size、pages。
+      正式设计 L41-L55 只列出 shape 语义而无这些轴的公开最大值，原 DS41 编译声明 L3656-L3663 对 T1/K1/K2/ORI_BT/CMP_BT
+      也只有 min=1。故条例要求的最大绝对值 推导无法完成。
+  - type: 可达数据流
+    score: 20
+    desc: 上述 shape 在 L414-L440 和 L571-L579 进入编译参数；gather L81、L92-L94 与 attention L287-L304
+      用其计算 grid、row、col/head。attention L215-L216、 L222、L267 还计算 start、base+start+t
+      并索引 kv；gather L181 用 row、col_offset+col 索引 workspace。若任一中间表达式在 lowering 后为窄有符号
+      类型并溢出，会影响任务映射或访存；但当前未取得 IR dtype 和最大 shape，尚不能 证明合法输入下实际溢出。
+  negative: []
+  confidence_value: 40%
+fix_suggestion: 补充并核验公开接口的 T、K_o/K_c、B、W_o/W_c、P_o/P_c、page_size 最大值及对应字节/ flatten
+  offset 上界；检查 pid、start、base+start+t、row*width+col 等表达式 lowering 后的 dtype。对可能覆盖完整范围的地址和循环偏移，在乘法/加法前显式扩宽，并在
+  Host 拒绝超出已验证范围的 shape。
+group_name: G01
+rule_file: tilelang-red-line.md
+canonical_id: tilelang-red-line/3
+submission_key: G01::tilelang-red-line/3

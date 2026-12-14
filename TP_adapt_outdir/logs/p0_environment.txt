@@ -1,0 +1,68 @@
+=== P0 Environment & Baseline Report (captured 2026-12-11) ===
+Container: shh_tilelang_adapt (full toolchain)
+=== python & key packages ===
+python: 3.12.13
+ops: /usr/local/python3.12.13/lib/python3.12/site-packages/ops/__init__.py
+cann_ops_transformer: /usr/local/Ascend/cann-9.3.0.P253/python/site-packages/cann_ops_transformer/__init__.py
+cannbotdsl: /usr/local/Ascend/cann-9.3.0.P253/python/site-packages/cannbotdsl/__init__.py
+vllm_ascend: /vllm-workspace/vllm-ascend/vllm_ascend/__init__.py
+torch: /usr/local/python3.12.13/lib/python3.12/site-packages/torch/__init__.py
+torch_npu: /usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/__init__.py
+dist cann_ops_transformer==1.0.0
+dist cannbot-dsl==0.8.4
+dist cann_ops_nn==1.0.1
+dist opkit==0.8.4
+dist cannsim==0.8.0
+dist cann_ops_transformer==1.0.0
+dist cannbot-dsl==0.8.4
+dist cann_ops_nn==1.0.1
+dist opkit==0.8.4
+dist cannsim==0.8.0
+dist tilelang==0.1.15
+dist torch_c_dlpack_ext==0.1.5
+dist cannbot-arena-net-ops==0.3.0
+dist cannbotdsl==0.8.2
+dist torchvision==0.28.0+cpu
+dist torchaudio==2.11.0+cpu
+dist torch_npu==2.13.0.post1
+dist vllm_ascend==0.30.0.post2.dev81+gdddc866d4
+dist torch==2.13.0+cpu
+dist vllm==0.34.0+empty
+npu_device_count: 8
+=== CANN ===
+/usr/local/Ascend/cann
+/usr/local/Ascend/cann-9.3.0.P253
+=== NPU health ===
+| NPU ID | Name             | Health        | Power(W)    Temp(C)           Hugepages-Usage(page) |
+| 0      | Ascend950PR      | OK            | 214.0       64                0     / 0             |
+| 1      | Ascend950PR      | OK            | 206.7       73                0     / 0             |
+| 2      | Ascend950PR      | OK            | 279.5       70                0     / 0             |
+| 3      | Ascend950PR      | OK            | 219.2       66                0     / 0             |
+| 4      | Ascend950PR      | OK            | 571.1       80                0     / 0             |
+| 5      | Ascend950PR      | Critical      | 0.0         0                 0     / 0             |
+| 6      | Ascend950PR      | OK            | 294.9       78                0     / 0             |
+| 7      | Ascend950PR      | OK            | 378.2       83                0     / 0             |
+| NPU ID                    | Process id    | Process name             | Process memory(MB)       |
+=== DS41 source repo / build chain presence ===
+cannbot-arena-ds41 dirs:
+/usr/local/python3.12.13/lib/python3.12/site-packages/cannbot_arena_net_ops-0.3.0.dist-info
+run-build.sh:
+=== installed DS41 ops files ===
+-rw-r--r-- 1 root root    137 Dec  7 22:11 /usr/local/python3.12.13/lib/python3.12/site-packages/ops/__init__.py
+-rw-r--r-- 1 root root  66493 Dec  7 22:11 /usr/local/python3.12.13/lib/python3.12/site-packages/ops/attn_epilogue.py
+-rw-r--r-- 1 root root 114322 Dec  7 22:11 /usr/local/python3.12.13/lib/python3.12/site-packages/ops/indexer_prologue_qw.py
+-rw-r--r-- 1 root root   1458 Dec  7 22:11 /usr/local/python3.12.13/lib/python3.12/site-packages/ops/indexer_prologue_qw_format.py
+-rw-r--r-- 1 root root   1288 Dec  7 22:11 /usr/local/python3.12.13/lib/python3.12/site-packages/ops/indexer_prologue_qw_vllm.py
+-rw-r--r-- 1 root root 145380 Dec  7 22:11 /usr/local/python3.12.13/lib/python3.12/site-packages/ops/mixed_quant_sparse_flash_mla.py
+-rw-r--r-- 1 root root  23791 Dec  7 22:11 /usr/local/python3.12.13/lib/python3.12/site-packages/ops/mixed_quant_sparse_flash_mla_metadata.py
+-rw-r--r-- 1 root root 305078 Dec  7 22:11 /usr/local/python3.12.13/lib/python3.12/site-packages/ops/quant_lightning_indexer.py
+-rw-r--r-- 1 root root     88 Dec  7 22:11 /usr/local/python3.12.13/lib/python3.12/site-packages/ops/quant_lightning_indexer_dsl.py
+-rw-r--r-- 1 root root  29013 Dec  7 22:11 /usr/local/python3.12.13/lib/python3.12/site-packages/ops/quant_lightning_indexer_metadata.py
+-rw-r--r-- 1 root root    115 Dec  7 22:11 /usr/local/python3.12.13/lib/python3.12/site-packages/ops/quant_lightning_indexer_metadata_dsl.py
+-rw-r--r-- 1 root root 180704 Dec  7 22:11 /usr/local/python3.12.13/lib/python3.12/site-packages/ops/quant_sparse_lightning_indexer.py
+-rw-r--r-- 1 root root    109 Dec  7 22:11 /usr/local/python3.12.13/lib/python3.12/site-packages/ops/quant_sparse_lightning_indexer_dsl.py
+-rw-r--r-- 1 root root  24537 Dec  7 22:11 /usr/local/python3.12.13/lib/python3.12/site-packages/ops/quant_sparse_lightning_indexer_metadata.py
+-rw-r--r-- 1 root root    136 Dec  7 22:11 /usr/local/python3.12.13/lib/python3.12/site-packages/ops/quant_sparse_lightning_indexer_metadata_dsl.py
+mqsmla native variants: 60
+=== vllm-ascend source ===
+HEAD: dddc866d406c9a8114cc0fe850c7ef42046e9805

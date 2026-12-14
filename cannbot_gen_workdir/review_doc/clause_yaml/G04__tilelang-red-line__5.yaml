@@ -1,0 +1,8 @@
+type: clause
+clause_id: '5'
+clause_title: 禁止读取或写回未初始化数据
+status: PASS
+group_name: G04
+rule_file: tilelang-red-line.md
+canonical_id: tilelang-red-line/5
+submission_key: G04::tilelang-red-line/5

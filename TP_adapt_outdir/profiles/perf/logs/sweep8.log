@@ -1,0 +1,11 @@
+[perf rank 0] ops=/usr/local/python3.12.13/lib/python3.12/site-packages/ops/__init__.py n1=8 device=npu:0 iters=20
+[perf rank 0] s1           T=  1 fd= 0 meta=0.029ms op=0.290ms combined=0.314ms
+[perf rank 0] s8           T=  8 fd= 0 meta=0.034ms op=0.292ms combined=0.321ms
+[perf rank 0] s16          T= 16 fd= 0 meta=0.034ms op=0.291ms combined=0.319ms
+[perf rank 0] s32          T= 32 fd=44 meta=0.035ms op=0.301ms combined=0.331ms
+[perf rank 0] s48          T= 48 fd= 0 meta=0.035ms op=0.320ms combined=0.348ms
+[perf rank 0] s64          T= 64 fd= 0 meta=0.033ms op=0.347ms combined=0.376ms
+[perf rank 0] s96          T= 96 fd= 0 meta=0.034ms op=0.379ms combined=0.407ms
+[perf rank 0] s128         T=128 fd= 0 meta=0.034ms op=0.409ms combined=0.437ms
+[perf rank 0] wrote /home/s00910136/tilelang_adapt/TP_adapt_outdir/profiles/perf/results/sweep8_n18_rank0.json
+EXIT8=0

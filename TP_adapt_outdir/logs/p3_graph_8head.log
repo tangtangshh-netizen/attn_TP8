@@ -1,0 +1,5 @@
+[smoke] graph replay max_abs=0.0 -> PASS
+[mqsmla n1=8 shard=0 mode=ORI_CMP_SPARSE] eager_vs_capture=0.0 capture_vs_replay=0.0 -> PASS
+[mqsmla n1=8 shard=0 mode=ORI_CMP_SPARSE] eager_vs_capture=0.0 capture_vs_replay=0.0 -> PASS
+
+SUMMARY: ALL PASS (3/3)

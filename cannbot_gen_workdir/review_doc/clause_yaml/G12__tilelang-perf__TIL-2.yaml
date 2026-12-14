@@ -1,0 +1,57 @@
+type: clause
+clause_id: TIL-2
+clause_title: 片上缓存容量不溢出
+status: SUSPICIOUS
+confidence: LOW
+problem_desc: gather 程序把 batch+1 个 int32 的 cu_seqlens_q 整份分配到 shared/UB，batch 来自 block_table
+  行数且 Host 未设上界，因此该常驻数组随 batch 线性增长；极大但合法的 batch 形状可能使 UB 容量不足。attention 的固定 512/128
+  维数组本身未见超容量证据，当前代表 case 也没有溢出证据。
+code_snippet:
+  file_path: /home/s00910136/tilelang_adapt/cannbot_gen_workdir/mixed_quant_sparse_flash_mla/mixed_quant_sparse_flash_mla.py
+  start_line: 95
+  end_line: 104
+  code: 'raw = T.alloc_shared((row_bytes,), "uint8")
+
+    out = T.alloc_shared((HEAD_DIM,), "bfloat16")
+
+    cu = T.alloc_shared((batch + 1,), "int32")
+
+    length = T.alloc_shared((1,), "int32")
+
+    index = T.alloc_shared((1,), "int32")
+
+    physical = T.alloc_shared((1,), "int32")
+
+    batch_id = T.alloc_shared((1,), "int32")
+
+
+    T.copy(cu_seqlens_q, cu)
+
+    T.copy(lengths[row, 0], length[0])
+
+    '
+evidence:
+  positive:
+  - type: 上下文防御缺失
+    score: 20
+    desc: _validate_common L376-L377 只检查 cu_seqlens_q 为 int32 一维；_run_side_gather
+      L411-L422 只检查 block_table 为 int32 二维，并直接把 table.shape[0] 作为 batch 传入 builder。没有
+      batch 上限、cu 元素上限或针对 UB 预算的拒绝条件。
+  - type: 可达数据流
+    score: 20
+    desc: 公开入口 L545-L556 将 ori_block_table 传入 _run_side_gather；后者在 L402 取得 table 并在
+      L420-L422 使用 table.shape[0]，最终进入 L88/L97 的 batch+1 形状。 每增加一个 batch，cu 增加 4 字节；当
+      batch 足够大时，仅该数组就会超过固定 UB。
+  - type: 权威目标约束
+    score: 20
+    desc: 同任务设计文档 design.md L138 记录目标设备 ubuf_size=221184 bytes； cannbot/vendor/cannbot-skills/ops/ascendc-cross-gen-migration/routes/2201-to-3510/
+      references/ub-budget-guide.md L42-L62 说明 SIMT 模式还需预留 40KB。 因此 UB 是有限资源，而 cu
+      的形状没有对应的静态上界。
+  negative: []
+  confidence_value: 60%
+fix_suggestion: 按目标可用 UB 为 batch+1 设定并校验明确上限；若需支持更大 batch，避免每个 gather task 保存整份 cu_seqlens_q，可改为按
+  row 定位 batch 时只读取所需前缀项或使用二分/游标查找。 同时以实际编译资源报告确认 reduction 临时区和寄存器占用。
+group_name: G12
+rule_file: tilelang-perf.md
+canonical_id: tilelang-perf/TIL-2
+submission_key: G12::tilelang-perf/TIL-2

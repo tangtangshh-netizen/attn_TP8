@@ -1,0 +1,8 @@
+type: clause
+clause_id: '1'
+clause_title: 确保除法和余数运算不会导致除以零
+status: PASS
+group_name: G04
+rule_file: tilelang-red-line.md
+canonical_id: tilelang-red-line/1
+submission_key: G04::tilelang-red-line/1

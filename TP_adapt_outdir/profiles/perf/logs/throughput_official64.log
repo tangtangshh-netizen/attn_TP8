@@ -1,0 +1,8 @@
+[perf rank 0] ops=/home/s00910136/tilelang_adapt/TP_adapt_outdir/profiles/perf/official_site/ops/__init__.py n1=64 device=npu:0 iters=10
+[perf rank 0] s1           T=  1 fd= 0 meta=0.016ms op=0.287ms combined=0.315ms
+[perf rank 0] s8           T=  8 fd= 0 meta=0.016ms op=0.287ms combined=0.314ms
+[perf rank 0] s32          T= 32 fd=44 meta=0.017ms op=0.287ms combined=0.315ms
+[perf rank 0] s96          T= 96 fd= 0 meta=0.017ms op=0.288ms combined=0.315ms
+[perf rank 0] s128         T=128 fd= 0 meta=0.017ms op=0.288ms combined=0.316ms
+[perf rank 0] wrote /home/s00910136/tilelang_adapt/TP_adapt_outdir/profiles/perf/results/throughput_official64_n164_rank0.json
+EXIT=0

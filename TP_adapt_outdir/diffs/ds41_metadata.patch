@@ -1,0 +1,139 @@
+--- baseline/ops_pkg/mixed_quant_sparse_flash_mla_metadata.py	2026-12-11 11:04:41.562072933 +0800
++++ patched/ops_pkg/mixed_quant_sparse_flash_mla_metadata.py	2026-12-11 11:50:42.782150377 +0800
+@@ -126,6 +126,7 @@
+     cu_q: gm_in(I32)
+     batch: I32
+     support_fd: I32
++    num_heads_q: I32  # Query head count; selects the two-AIV FD head split.
+ 
+ 
+ # AICPU planner adapted from AscendC mixed_quant_sparse_flash_mla_metadata.
+@@ -256,6 +257,10 @@
+         for bi in range(0, a.batch + 1):
+             if a.cu_q[bi] <= row:
+                 batch = bi
++        # Two-AIV FD split: left covers [0, half_heads), right covers
++        # [half_heads, num_heads_q). 64 heads -> [0,32)/[32,64);
++        # 8 heads -> [0,4)/[4,8) (spec constraint 10).
++        half_heads = (a.num_heads_q + 1) // 2
+         for half in range(0, 2):
+             base = FD_METADATA_BASE + (2 * reducer_core + half) * FD_METADATA_SIZE
+             a.metadata[base + FD_CORE_ENABLE_INDEX] = 1
+@@ -263,8 +268,10 @@
+             a.metadata[base + FD_M_IDX_INDEX] = row - a.cu_q[batch]
+             a.metadata[base + FD_WORKSPACE_IDX_INDEX] = 2 * task
+             a.metadata[base + FD_WORKSPACE_NUM_INDEX] = 2
+-            a.metadata[base + FD_M_START_INDEX] = 32 * half
+-            a.metadata[base + FD_M_NUM_INDEX] = 32
++            a.metadata[base + FD_M_START_INDEX] = half * half_heads
++            a.metadata[base + FD_M_NUM_INDEX] = (
++                half_heads + (a.num_heads_q - 2 * half_heads) * half
++            )
+     a.metadata[FD_USED_VEC_NUM_WORD] = 48
+     a.metadata[FD_USED_VEC_NUM_WORD + 50] = 1
+     return 0
+@@ -474,8 +481,12 @@
+             a.metadata[base + FA_S2_END_INDEX] = fa_s2_end[i]
+             a.metadata[base + FA_FIRST_FD_DATA_WORKSPACE_IDX_INDEX] = fa_first_fd[i]
+         i = i + 1
+-    # FD task t maps to AIVs 2*t and 2*t+1, each handling 32 heads.
++    # FD task t maps to AIVs 2*t and 2*t+1. The query-head range
++    # [0, num_heads_q) is split into a left half (num_heads_q+1)//2 and a
++    # right half num_heads_q//2: 64 heads -> [0,32)/[32,64) and
++    # 8 heads -> [0,4)/[4,8) (spec constraint 10).
+     # At most used-1 tasks require fewer than 2*blocks AIVs.
++    half_heads = (a.num_heads_q + 1) // 2
+     j = 0
+     while j < 2 * num_fd:
+         base = FD_METADATA_BASE + j * FD_METADATA_SIZE
+@@ -489,8 +500,10 @@
+         a.metadata[base + FD_M_IDX_INDEX] = fd_row[t] - a.cu_q[fd_batch_index]
+         a.metadata[base + FD_WORKSPACE_IDX_INDEX] = fd_ws[t]
+         a.metadata[base + FD_WORKSPACE_NUM_INDEX] = fd_num[t]
+-        a.metadata[base + FD_M_START_INDEX] = (j % 2) * 32
+-        a.metadata[base + FD_M_NUM_INDEX] = 32
++        a.metadata[base + FD_M_START_INDEX] = (j % 2) * half_heads
++        a.metadata[base + FD_M_NUM_INDEX] = (
++            half_heads + (a.num_heads_q - 2 * half_heads) * (j % 2)
++        )
+         j = j + 1
+     # Publish the uniform reducer count; zero skips the FD barrier and reduction.
+     a.metadata[FD_USED_VEC_NUM_WORD] = 2 * num_fd
+@@ -498,15 +511,23 @@
+ 
+ 
+ def _get_compiled_metadata():
+-    """Load or compile the mqsmla metadata AICPU kernel once per process."""
++    """Load or compile the mqsmla metadata AICPU kernel once per process.
++
++    A prebuilt ``_aicpu/mqsmla_metadata_kernel.so`` is loaded only when it is
++    newer than this source file. When the source has been patched (e.g. the
++    ``num_heads_q`` scalar arg was added for TP8), the shipped binary is stale
++    and would silently ignore the new field, so we JIT-recompile from the
++    current source and persist the fresh binary for later processes.
++    """
+     global _METADATA_COMPILED, _METADATA_DIRECTORY
+     from pathlib import Path
+     from cannbot_dsl.aicpu.toolchain import CompiledAicpuKernel, compile_aicpu_kernel
+ 
+     with _METADATA_LOCK:
+         if _METADATA_COMPILED is None:
+-            binary = Path(__file__).parent / "_aicpu" / "mqsmla_metadata_kernel.so"
+-            if binary.is_file():
++            src = Path(__file__)
++            binary = src.parent / "_aicpu" / "mqsmla_metadata_kernel.so"
++            if binary.is_file() and binary.stat().st_mtime >= src.stat().st_mtime:
+                 _METADATA_COMPILED = CompiledAicpuKernel(
+                     str(binary),
+                     _mqsmla_metadata_kernel.spec,
+@@ -517,11 +538,22 @@
+             _METADATA_DIRECTORY = tempfile.TemporaryDirectory(
+                 prefix="mqsmla_metadata_aicpu_"
+             )
+-            _METADATA_COMPILED = compile_aicpu_kernel(
++            compiled = compile_aicpu_kernel(
+                 _mqsmla_metadata_kernel,
+                 workdir=_METADATA_DIRECTORY.name,
+                 launch_mode="interface",
+             )
++            # Persist the freshly built binary so later processes skip the
++            # recompile. Best-effort: a read-only install falls back to the
++            # in-process cache.
++            try:
++                built = Path(compiled.so_path)
++                if built.is_file():
++                    binary.parent.mkdir(parents=True, exist_ok=True)
++                    binary.write_bytes(built.read_bytes())
++            except Exception:
++                pass
++            _METADATA_COMPILED = compiled
+         return _METADATA_COMPILED
+ 
+ 
+@@ -577,9 +609,17 @@
+             )
+     if ori_topk_length.shape != cmp_topk_length.shape:
+         raise ValueError("Invalid input: topk_length tensors must have the same shape")
+-    if (num_heads_q, num_heads_kv, head_dim, quant_mode) != (64, 1, 512, 1):
++    # DS41 first release opens num_heads_q in {8, 64}; all other config stays
++    # fixed. quant_mode=1 ABI is preserved (spec constraint 1).
++    if (
++        num_heads_kv != 1
++        or head_dim != 512
++        or int(quant_mode) != 1
++        or num_heads_q not in (8, 64)
++    ):
+         raise ValueError(
+-            "Invalid input: metadata supports num_heads_q=64, num_heads_kv=1, head_dim=512, quant_mode=1"
++            "Invalid input: metadata supports num_heads_q in {8, 64}, "
++            "num_heads_kv=1, head_dim=512, quant_mode=1"
+         )
+     if layout_q != "TND" or layout_kv != "PA_BBND" or not has_ori_kv:
+         raise ValueError(
+@@ -639,5 +679,6 @@
+                 if SELECTIVE_FD_72 and rows == 72 and blocks == 32 and has_cmp_kv
+                 else int(SUPPORT_FD)
+             ),
++            num_heads_q=int(num_heads_q),
+         )
+     return metadata

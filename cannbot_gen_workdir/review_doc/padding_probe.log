@@ -1,0 +1,6 @@
+2026-12-14 22:52:32  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:137): TileLang begins to compile kernel `gather_dequant` with `out_idx=[]`
+2026-12-14 22:52:34  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:145): TileLang completes to compile kernel `gather_dequant`
+2026-12-14 22:52:35  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:137): TileLang begins to compile kernel `gather_dequant` with `out_idx=[]`
+2026-12-14 22:52:38  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:145): TileLang completes to compile kernel `gather_dequant`
+[PAD_REAL] output pass=100.000000% max_abs=0 max_relative_bad=0 bad=0/4096
+GRAPH_STYLE_PADDING_PASS real_rate 100.0 max_abs 0.0 pad_nonzero 0

@@ -1,0 +1,43 @@
+type: clause
+clause_id: '1'
+clause_title: 确保除法和余数运算不会导致除以零
+status: FAIL
+confidence: HIGH
+problem_desc: ori/cmp_kv 的 page_size 来自外部 tensor shape，却直接作为 logical // page_size
+  和 logical % page_size 的除数；公开 Host 路径没有要求 page_size > 0，kernel guard 也只检查列是否位于 index/length
+  前缀内，不能排除 page_size 为零。
+code_snippet:
+  file_path: /home/s00910136/tilelang_adapt/cannbot_gen_workdir/mixed_quant_sparse_flash_mla/mixed_quant_sparse_flash_mla.py
+  start_line: 108
+  end_line: 123
+  code: "if col < T.min(index_width, length[0]):\n    T.buffer_store(batch_id, 0,\
+    \ 0)\n    for b in range(batch):\n        if row >= cu[b + 1]:\n            T.buffer_store(batch_id,\
+    \ b + 1, 0)\n\n    T.copy(indices[row, 0, col], index[0])\n    logical = index[0]\n\
+    \    logical_page = logical // page_size\n    page_offset = logical % page_size\n\
+    \    T.copy(block_table[batch_id[0], logical_page], physical[0])\n\n    T.copy(\n\
+    \        kv[physical[0], page_offset, 0, 0:row_bytes],\n        raw[0:row_bytes],\n\
+    \    )\n"
+evidence:
+  positive:
+  - type: 规范直接违反
+    score: 40
+    desc: tilelang-red-line.md 条例 1 明确规定，用户 Tensor shape 来源的除数必须有 wrapper 校验或 kernel
+      guard。主文件 L402-L403 将 kv.shape[1] 取为 page_size，L414-L440 传入 builder，L116-L117
+      直接执行 // 和 %； L405-L412 未检查 page_size 为正。
+  - type: 上下文防御缺失
+    score: 20
+    desc: 已检查公开入口 L485-L544、_validate_common L369-L386 和 _run_side_gather L402-L442，均没有
+      page_size > 0 或 kv.shape[1] > 0 的检查；L108 的前缀条件只约束 col，不约束除数 page_size。
+  - type: 可达数据流
+    score: 20
+    desc: 公开 ori_kv 仅要求非 None、uint8 且末维为 544（L374-L375、L403-L406）。 调用方提供零 page_size
+      的 shape 时，该值经 L403、L422、L437 到达 L116-L117；提供正 index_width 和正 ori_topk_length
+      即可使 L108 分支成立。
+  negative: []
+  confidence_value: 80%
+fix_suggestion: 在 _run_side_gather 启动 kernel 前显式校验 kv.shape[1] > 0（并同时校验 pages、table
+  等相关 shape 的必要范围），或在 kernel 中于任何 //、% 运算和 GM 访问之前提供覆盖该路径的非零保护；不要把合法输入隐含为正 page_size。
+group_name: G01
+rule_file: tilelang-red-line.md
+canonical_id: tilelang-red-line/1
+submission_key: G01::tilelang-red-line/1

@@ -1,0 +1,8 @@
+type: clause
+clause_id: MQ-03
+clause_title: 稳定 TopK、mask 和归一化语义
+status: PASS
+group_name: G07
+rule_file: tilelang-moe-quant.md
+canonical_id: tilelang-moe-quant/MQ-03
+submission_key: G07::tilelang-moe-quant/MQ-03

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 2,
+  "plugins": [
+    {
+      "plugin": "tilelang-op-orchestrator",
+      "pluginVersion": "1.2.0",
+      "source": {
+        "kind": "repository",
+        "revisions": {
+          "cannbot": "561471e7c46628315e02bf9c2ec77636ee0c98e7",
+          "cannbot-skills": {
+            "selection": "local-path",
+            "requested": "/home/s00910136/tilelang_adapt/cannbot/vendor/cannbot-skills",
+            "commit": "34b3934e870055ec5b6869c0b46dd4d361730a9d",
+            "dirty": false,
+            "path": "/home/s00910136/tilelang_adapt/cannbot/vendor/cannbot-skills"
+          }
+        }
+      },
+      "tool": "claude",
+      "skillInstallMode": "symlink",
+      "skills": [
+        ".claude/skills/ascendc-env-check",
+        ".claude/skills/npu-arch",
+        ".claude/skills/tilelang-api-best-practices",
+        ".claude/skills/tilelang-env-check",
+        ".claude/skills/tilelang-op-design",
+        ".claude/skills/tilelang-op-develop",
+        ".claude/skills/tilelang-op-profiling",
+        ".claude/skills/tilelang-op-test-design",
+        ".claude/skills/tilelang-perf-optimization",
+        ".claude/skills/tilelang-performance-best-practices",
+        ".claude/skills/tilelang-programming-model-guide",
+        ".claude/skills/tilelang-review",
+        ".claude/skills/tilelang-submodule-pull"
+      ],
+      "agents": [
+        ".claude/agents/tilelang-op-analyst.md",
+        ".claude/agents/tilelang-op-developer.md",
+        ".claude/agents/tilelang-op-perf-tuner.md",
+        ".claude/agents/tilelang-perf-analysis-expert.md",
+        ".claude/agents/tilelang-perf-impl-expert.md",
+        ".claude/agents/tilelang-tuning.md"
+      ],
+      "instructions": "CLAUDE.md",
+      "assets": null,
+      "dependencies": []
+    }
+  ]
+}

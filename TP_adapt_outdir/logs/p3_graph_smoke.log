@@ -1,0 +1,3 @@
+[smoke] graph replay max_abs=0.0 -> PASS
+
+SUMMARY: ALL PASS (1/1)

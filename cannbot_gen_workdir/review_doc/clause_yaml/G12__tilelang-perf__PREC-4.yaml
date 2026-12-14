@@ -1,0 +1,46 @@
+type: clause
+clause_id: PREC-4
+clause_title: 特殊值和数值稳定性符合接口合约
+status: SUSPICIOUS
+confidence: MED
+problem_desc: 非空 tile 遇到极端负分与 -inf 或极负 sink 时，FP32 概率和可能下溢为 0； 实现没有 denominator 为
+  0 的保护或备用 max 路径，最终 acc/l_state 可能产生 NaN。 当前公开测试只明确覆盖空行的 -inf sink，极端有限值和 +inf/NaN
+  的接口语义仍需确认。
+code_snippet:
+  file_path: /home/s00910136/tilelang_adapt/cannbot_gen_workdir/mixed_quant_sparse_flash_mla/mixed_quant_sparse_flash_mla.py
+  start_line: 242
+  end_line: 262
+  code: "with T.SimtVF(threads=128):\n    T.reduce_max(scores, tile_max, dim=0, clear=True)\n\
+    \    old_m = m_state[0]\n    candidate_m = T.max(old_m, T.max(tile_max[0], 0.0))\n\
+    \    new_m = T.if_then_else(count > 0, candidate_m, old_m)\n    rescale = T.exp(old_m\
+    \ - new_m)\n    # Also covers old_m == new_m == -inf for an empty -inf-sink row.\n\
+    \    rescale = T.if_then_else(old_m == new_m, 1.0, rescale)\n    T.buffer_store(alpha,\
+    \ rescale, 0)\n    T.buffer_store(m_state, new_m, 0)\n    with T.Parallel(HEAD_DIM)\
+    \ as d:\n        T.buffer_store(acc, acc[d] * alpha[0], d)\n    with T.Parallel(TILE_N)\
+    \ as t:\n        probability = T.if_then_else(\n            t < count, T.exp(scores[t]\
+    \ - new_m), 0.0\n        )\n        T.buffer_store(scores, probability, t)\n \
+    \   T.reduce_sum(scores, tile_sum, dim=0, clear=True)\n    T.buffer_store(\n \
+    \       l_state, l_state[0] * alpha[0] + tile_sum[0], 0\n    )\n"
+evidence:
+  positive:
+  - type: 上下文防御缺失
+    score: 20
+    desc: 主文件 L259-L262 直接把 rescale 后的旧分母与 tile_sum 相加，L362 直接执行 acc[d] / l_state[0]；没有零分母下限、检测或重算路径。L378-L379
+      对 sinks 只校验 dtype 和 shape，没有有限性或取值范围约束。
+  - type: 可达数据流
+    score: 20
+    desc: sinks 是公开入口传入的 FP32 tensor；TP8 规格 L372 明确要求覆盖 -inf。 对 count>0，L245 将 tile
+      max 与 0 比较，因此 old_m=-inf、new_m=0； 若有效 scores 均小于约 -104，L256 的 exp 在 FP32 下溢为
+      0，alpha 也为 0， 于是 l_state=0 并到达 L362 的除法。
+  - type: 可复现验证
+    score: 30
+    desc: 按源码分支执行 FP32 最小算术复现：old_m=-inf、count=1、score=-135.764496、 tile_max 经 max(...,0)
+      后 new_m=0，得到 alpha=0、p=0、l=0；随后 0/0 的结果为 NaN。该复现确认所指算术路径，不代表已在 NPU 上执行该极端用例。
+  negative: []
+  confidence_value: 70%
+fix_suggestion: 先明确 sinks 极端值及全负 logits 的输出/LSE 契约并补充对拍；若要求有效非空行保持 数学语义，应在检测到零分母时使用不与固定
+  0 比较的实际 tile max 重算，或采用等价的 稳定归一化兜底，而不是直接除以 0。
+group_name: G12
+rule_file: tilelang-perf.md
+canonical_id: tilelang-perf/PREC-4
+submission_key: G12::tilelang-perf/PREC-4

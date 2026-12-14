@@ -1,0 +1,18 @@
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+python 3.12.13 (main, Dec  3 2026, 12:12:37) [GCC 11.4.0]
+platform Linux-6.8.0-155-generic-x86_64-with-glibc2.35
+torch 2.13.0+cpu
+torch_npu 2.13.0.post1
+tilelang 0.1.15 /usr/local/python3.12.13/lib/python3.12/site-packages/tilelang/__init__.py
+npu Ascend950PR_957c count 8
+vllm 0.34.0 /vllm-workspace/vllm/vllm/__init__.py
+vllm_ascend /vllm-workspace/vllm-ascend/vllm_ascend/__init__.py
+ASCEND_HOME_PATH /usr/local/Ascend/cann-9.3.0.P253
+Name: tilelang
+Version: 0.1.15
+Location: /usr/local/python3.12.13/lib/python3.12/site-packages

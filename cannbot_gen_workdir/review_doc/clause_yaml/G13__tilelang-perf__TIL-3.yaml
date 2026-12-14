@@ -1,0 +1,8 @@
+type: clause
+clause_id: TIL-3
+clause_title: Buffer 规划合理
+status: PASS
+group_name: G13
+rule_file: tilelang-perf.md
+canonical_id: tilelang-perf/TIL-3
+submission_key: G13::tilelang-perf/TIL-3

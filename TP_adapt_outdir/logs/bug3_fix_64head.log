@@ -1,0 +1,3 @@
+[n1=64 shard=None mode=ORI_CMP_SPARSE] fdUsedVecNum=0 max_abs=0.000244141 meta=147.1ms comp=37349.1ms
+BF16 pass rate: 100.0000% (need >=99.5)
+PASS

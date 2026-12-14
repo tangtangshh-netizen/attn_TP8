@@ -1,0 +1,8 @@
+type: clause
+clause_id: D2
+clause_title: 列表和术语在同一文档内一致
+status: PASS
+group_name: G17
+rule_file: doc-style.md
+canonical_id: doc-style/D2
+submission_key: G17::doc-style/D2

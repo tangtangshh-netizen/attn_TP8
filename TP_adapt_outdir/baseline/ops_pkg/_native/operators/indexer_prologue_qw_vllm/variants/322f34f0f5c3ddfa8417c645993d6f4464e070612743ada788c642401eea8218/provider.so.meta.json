@@ -1,0 +1,532 @@
+{
+  "binary_sha256": "8c2a317b2a58827e948d1c05d2e0fef9f360ed22b91a63a58796f591902173de",
+  "call_contract": {
+    "dimensions": [
+      {
+        "max": 262144,
+        "min": 3073,
+        "multiple_of": 1,
+        "name": "T8"
+      },
+      {
+        "max": 262272,
+        "min": 3201,
+        "multiple_of": 1,
+        "name": "WS8"
+      }
+    ],
+    "host_abi_version": 9,
+    "parameters": [
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "bf16",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "dimension",
+              "name": "T8"
+            },
+            {
+              "kind": "constant",
+              "value": 5120
+            }
+          ],
+          "stride": [
+            {
+              "kind": "constant",
+              "value": 5120
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "x_gm",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "u8",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "dimension",
+              "name": "T8"
+            },
+            {
+              "kind": "constant",
+              "value": 1280
+            }
+          ],
+          "stride": [
+            {
+              "kind": "constant",
+              "value": 1280
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "qr_gm",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "u8",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "constant",
+              "value": 4096
+            },
+            {
+              "kind": "constant",
+              "value": 1280
+            }
+          ],
+          "storage_encoding": {
+            "encoding": "fractal_nz",
+            "physical_shape": [
+              {
+                "kind": "constant",
+                "value": 40
+              },
+              {
+                "kind": "constant",
+                "value": 256
+              },
+              {
+                "kind": "constant",
+                "value": 16
+              },
+              {
+                "kind": "constant",
+                "value": 32
+              }
+            ]
+          },
+          "stride": [
+            {
+              "kind": "constant",
+              "value": 1280
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "wqb_gm",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "bf16",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "constant",
+              "value": 32
+            },
+            {
+              "kind": "constant",
+              "value": 5120
+            }
+          ],
+          "storage_encoding": {
+            "encoding": "fractal_nz",
+            "physical_shape": [
+              {
+                "kind": "constant",
+                "value": 320
+              },
+              {
+                "kind": "constant",
+                "value": 2
+              },
+              {
+                "kind": "constant",
+                "value": 16
+              },
+              {
+                "kind": "constant",
+                "value": 16
+              }
+            ]
+          },
+          "stride": [
+            {
+              "kind": "constant",
+              "value": 5120
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "ww_gm",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "u8",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "dimension",
+              "name": "T8"
+            },
+            {
+              "kind": "constant",
+              "value": 20
+            },
+            {
+              "kind": "constant",
+              "value": 2
+            }
+          ],
+          "stride": [
+            {
+              "kind": "constant",
+              "value": 40
+            },
+            {
+              "kind": "constant",
+              "value": 2
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "descale_qr_gm",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "u8",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "constant",
+              "value": 4096
+            },
+            {
+              "kind": "constant",
+              "value": 20
+            },
+            {
+              "kind": "constant",
+              "value": 2
+            }
+          ],
+          "stride": [
+            {
+              "kind": "constant",
+              "value": 40
+            },
+            {
+              "kind": "constant",
+              "value": 2
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "descale_wqb_gm",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "f32",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "dimension",
+              "name": "T8"
+            },
+            {
+              "kind": "constant",
+              "value": 64
+            }
+          ],
+          "stride": [
+            {
+              "kind": "constant",
+              "value": 64
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "rope_sin_gm",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "f32",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "dimension",
+              "name": "T8"
+            },
+            {
+              "kind": "constant",
+              "value": 64
+            }
+          ],
+          "stride": [
+            {
+              "kind": "constant",
+              "value": 64
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "rope_cos_gm",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "i32",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "constant",
+              "value": 1088
+            }
+          ],
+          "stride": [
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "lut_gm",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "u8",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "dimension",
+              "name": "T8"
+            },
+            {
+              "kind": "constant",
+              "value": 2048
+            }
+          ],
+          "stride": [
+            {
+              "kind": "constant",
+              "value": 2048
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "q_gm",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "u8",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "dimension",
+              "name": "T8"
+            },
+            {
+              "kind": "constant",
+              "value": 128
+            }
+          ],
+          "stride": [
+            {
+              "kind": "constant",
+              "value": 128
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "descale_q_gm",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "f32",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "dimension",
+              "name": "T8"
+            },
+            {
+              "kind": "constant",
+              "value": 32
+            }
+          ],
+          "stride": [
+            {
+              "kind": "constant",
+              "value": 32
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "w_gm",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "address_space": "GM",
+          "element": "f32",
+          "kind": "tensor",
+          "shape": [
+            {
+              "kind": "dimension",
+              "name": "WS8"
+            },
+            {
+              "kind": "constant",
+              "value": 32
+            }
+          ],
+          "stride": [
+            {
+              "kind": "constant",
+              "value": 32
+            },
+            {
+              "kind": "constant",
+              "value": 1
+            }
+          ]
+        },
+        "has_runtime_default": false,
+        "name": "workspace_gm",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "element": "i64",
+          "kind": "scalar"
+        },
+        "has_runtime_default": false,
+        "name": "t_live",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      },
+      {
+        "argument": {
+          "element": "f32",
+          "kind": "scalar"
+        },
+        "has_runtime_default": false,
+        "name": "softmax_scale",
+        "parameter_kind": "POSITIONAL_OR_KEYWORD",
+        "role": "runtime",
+        "runtime_default": null,
+        "static_value": null
+      }
+    ],
+    "schema_version": 6
+  },
+  "content_key": "a12eb3f1f7e7c7aebc7cf57bfa6e902ef8a6adbdfcde46784c6cb9645a7371e3",
+  "contract_digest": "ca0cb253f8dc064ab4d881b81dee5a280002e54c0905eb509ae12c4a38ef5815",
+  "format_version_tag": "cannbotdsl-cache-v100",
+  "host_abi_version": 9,
+  "symbol_name": "run_ca0cb253f8dc064ab4d881b81dee5a28",
+  "version": 14
+}

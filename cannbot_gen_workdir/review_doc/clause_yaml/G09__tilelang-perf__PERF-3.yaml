@@ -1,0 +1,8 @@
+type: clause
+clause_id: PERF-3
+clause_title: 多阶段流水和 Buffer Version 配套
+status: PASS
+group_name: G09
+rule_file: tilelang-perf.md
+canonical_id: tilelang-perf/PERF-3
+submission_key: G09::tilelang-perf/PERF-3

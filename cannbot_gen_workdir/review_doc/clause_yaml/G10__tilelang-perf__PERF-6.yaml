@@ -1,0 +1,8 @@
+type: clause
+clause_id: PERF-6
+clause_title: 尾块处理正确
+status: PASS
+group_name: G10
+rule_file: tilelang-perf.md
+canonical_id: tilelang-perf/PERF-6
+submission_key: G10::tilelang-perf/PERF-6

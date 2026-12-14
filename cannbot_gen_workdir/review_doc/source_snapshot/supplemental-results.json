@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "created_date": "2026-12-14",
+  "environment": {
+    "container": "shh_tilelang_adapt",
+    "device": "Ascend950PR_957c",
+    "npu": 0,
+    "npu_arch": 3510,
+    "backend": "AscendC",
+    "tilelang": "0.1.15",
+    "native_binary_mode": "require"
+  },
+  "source_sha256": {
+    "mixed_quant_sparse_flash_mla.py": "0744b885fede7b657a38af4ccea1a80765b4c0df842cd50eec5f03af9cd0fe40",
+    "test_mixed_quant_sparse_flash_mla.py": "6478965ab515a88c2eeda4eb61c878f0d03c2ee16be731d7fce19b96fd43974b"
+  },
+  "checks": {
+    "C6_160_columns_page128": {
+      "status": "passed",
+      "pass_rate_percent": 100.0,
+      "max_abs": 0.0,
+      "bad": 0,
+      "total": 12288,
+      "lse_max_abs": 4.76837158203125e-07,
+      "empty_row_exact_zero": true,
+      "log": "/tmp/mqsmla_final_extra_c2.log"
+    },
+    "H64_tilelang_only": {
+      "status": "passed",
+      "pass_rate_percent": 100.0,
+      "max_abs": 0.000244140625,
+      "bad": 0,
+      "total": 65536,
+      "lse_max_abs": 4.76837158203125e-07,
+      "log": "/tmp/mqsmla_final_extra_c2.log"
+    },
+    "native_c2_ori_cmp_small": {
+      "status": "passed",
+      "fd_used_vec_num": 0,
+      "tilelang_vs_cpu_golden_pass_percent": 100.0,
+      "tilelang_vs_native_max_abs": 0.0,
+      "tilelang_native_bit_equal": true,
+      "native_binary_errors": 0,
+      "log": "/tmp/mqsmla_final_extra_c2.log"
+    },
+    "native_c3_forced_fd_shape": {
+      "status": "passed",
+      "shape": {"T": 32, "H": 8, "K_ori": 128, "K_cmp": 512},
+      "fd_used_vec_num": 44,
+      "tilelang_vs_cpu_golden_pass_percent": 100.0,
+      "tilelang_vs_cpu_golden_max_abs": 0.000244140625,
+      "tilelang_vs_native_pass_percent": 99.95651245117188,
+      "tilelang_vs_native_max_abs": 0.00048828125,
+      "tilelang_native_bit_equal": false,
+      "native_binary_errors": 0,
+      "note": "Different FD reduction order can produce a BF16 last-bit difference; the DS41 comparator passes. TileLang itself does not implement or consume FD scheduling.",
+      "log": "/tmp/mqsmla_final_extra_c3.log"
+    }
+  },
+  "boundaries": [
+    "No 8-rank HCCL test was run for this TileLang implementation; C5 validates eight local head shards on one NPU, not distributed execution.",
+    "No ACL Graph capture/replay or performance benchmark was run for TileLang.",
+    "Only explicit ORI/CMP sparse prefixes are implemented; dense-KV and extra mask/window/ratio options are outside this delivery and are rejected as unknown Python kwargs when not in the explicit signature.",
+    "Only BS=64 was exercised by the maintained pytest; C6 additionally exercised BS=128 in the temporary supplemental script.",
+    "The original DS41 FD workspace and metadata task ranges are not reproduced or consumed."
+  ]
+}

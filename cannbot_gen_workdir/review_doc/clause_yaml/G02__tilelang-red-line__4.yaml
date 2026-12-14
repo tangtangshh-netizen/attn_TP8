@@ -1,0 +1,8 @@
+type: clause
+clause_id: '4'
+clause_title: 确保无符号整数运算不回绕
+status: PASS
+group_name: G02
+rule_file: tilelang-red-line.md
+canonical_id: tilelang-red-line/4
+submission_key: G02::tilelang-red-line/4

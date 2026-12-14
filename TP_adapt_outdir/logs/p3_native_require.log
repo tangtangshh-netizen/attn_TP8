@@ -1,0 +1,18 @@
+===== Native require-mode demonstration (patched source) =====
+env: CANNBOTDSL_NATIVE_BINARY_MODE=require
+
+--- 64-head (patched source): expect MISS (source digest changed vs shipped AOT) ---
+  File "/usr/local/python3.12.13/lib/python3.12/site-packages/cannbot_dsl/aot/runtime.py", line 359, in lookup
+    raise NativeBinaryError(
+cannbot_dsl.aot.collection.CompilationError: Native binary required but not found: 08dd55a377c450171317df22c35f22bb32813a24df9191653c0bf8a854b2daeb; verify the target/ABI and re-export older packages
+exit=1
+
+--- 8-head shard=0 (patched source): expect MISS (no 32-bucket AOT shipped) ---
+  File "/usr/local/python3.12.13/lib/python3.12/site-packages/cannbot_dsl/aot/runtime.py", line 359, in lookup
+    raise NativeBinaryError(
+cannbot_dsl.aot.collection.CompilationError: Native binary required but not found: b785c85b8d4c33598737bd7ebd2c2332effd213ca747e62ac97cf360c508d1d9; verify the target/ABI and re-export older packages
+exit=1
+
+===== Baseline 64-head require (control): HIT =====
+(verified earlier: baseline source + require -> exit=0 PASS comp=4528ms, uses installed AOT)
+See run: docker cp baseline compute, require run, exit 0.

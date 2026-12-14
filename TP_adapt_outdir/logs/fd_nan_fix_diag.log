@@ -1,0 +1,5 @@
+[n1=64 shard=None mode=ORI_CMP_SPARSE] fdUsedVecNum=44 max_abs=0.000488281 meta=142.5ms comp=37433.0ms
+n1=64 shard=None fdUsed=44 nan=False inf=False max_abs=0.000488281 pass=100.0000%
+[n1=8 shard=0 mode=ORI_CMP_SPARSE] fdUsedVecNum=44 max_abs=0.000488281 meta=0.4ms comp=26466.0ms
+n1=8 shard=0 fdUsed=44 nan=False inf=False max_abs=0.000488281 pass=100.0000%
+DONE

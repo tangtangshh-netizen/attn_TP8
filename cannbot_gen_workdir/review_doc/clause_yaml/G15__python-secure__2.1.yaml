@@ -1,0 +1,8 @@
+type: clause
+clause_id: '2.1'
+clause_title: 禁止通过异常泄露敏感数据
+status: PASS
+group_name: G15
+rule_file: python-secure.md
+canonical_id: python-secure/2.1
+submission_key: G15::python-secure/2.1

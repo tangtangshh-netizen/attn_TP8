@@ -1,0 +1,8 @@
+type: clause
+clause_id: PERF-1
+clause_title: 避免热点循环逐元素 GM 操作
+status: PASS
+group_name: G09
+rule_file: tilelang-perf.md
+canonical_id: tilelang-perf/PERF-1
+submission_key: G09::tilelang-perf/PERF-1

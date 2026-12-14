@@ -1,0 +1,30 @@
+--- baseline/vllm_ascend/mixed_quant_attention.py	2026-12-11 11:04:41.651072935 +0800
++++ patched/vllm_ascend/mixed_quant_attention.py	2026-12-11 11:18:15.827095771 +0800
+@@ -256,6 +256,27 @@
+     compressed_lengths=None,
+ ):
+     ori_indices, ori_lengths = _resolve_window_indices(q, metadata, window_size)
++    # Boundary discipline: the A5 packed-cache kernel reads its head count from
++    # q.shape[1] and consumes a metadata plan built for that same count. Reject
++    # a head/sink/plan mismatch here instead of letting the kernel silently use
++    # the wrong FD ranges or corrupt output.
++    n_local_heads = q.shape[1]
++    expected_heads = getattr(metadata.swa, "a5_smla_num_heads", None)
++    if expected_heads is not None and n_local_heads != expected_heads:
++        raise RuntimeError(
++            f"A5 SMLA plan head count mismatch: runtime q has {n_local_heads} "
++            f"heads but the plan was built for {expected_heads}"
++        )
++    if sinks.shape[0] != n_local_heads:
++        raise ValueError(
++            f"qsmla sinks shape {tuple(sinks.shape)} does not match q head "
++            f"count {n_local_heads}"
++        )
++    if ori_indices is not None and ori_indices.dim() == 3 and ori_indices.shape[1] != 1:
++        raise ValueError(
++            f"qsmla ori_indices must be [T,1,K] (PA_BBND B=1), got "
++            f"{tuple(ori_indices.shape)}"
++        )
+     has_cmp = cmp_kv is not None
+     if has_cmp:
+         cmp_indices = compressed_indices[:, None, :].to(torch.int32).contiguous()

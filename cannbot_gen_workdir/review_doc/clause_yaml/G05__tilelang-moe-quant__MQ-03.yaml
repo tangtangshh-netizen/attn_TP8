@@ -1,0 +1,54 @@
+type: clause
+clause_id: MQ-03
+clause_title: 稳定 TopK、mask 和归一化语义
+status: FAIL
+confidence: HIGH
+problem_desc: 有效前缀长度未与索引宽度取 min。attention 用原始 topk_length 计算每个 tile 的有效列数，而 gather
+  在 index_width 之外停止读取并写零。对于非 128 对齐的索引宽度，当 length > index_width 时，这些零 K 列会被 attention
+  当作有效 token 参与 softmax 分母和 online-max，改变输出与 LSE。公开文档明确要求实际长度取 length 与索引最后一维宽度的较小值；CPU
+  golden 则拒绝 length > width，当前公开入口两种语义都未实现。
+code_snippet:
+  file_path: /home/s00910136/tilelang_adapt/cannbot_gen_workdir/mixed_quant_sparse_flash_mla/mixed_quant_sparse_flash_mla.py
+  start_line: 213
+  end_line: 240
+  code: "T.buffer_store(length, lengths[row, 0], 0)\nwith T.serial(tile_count) as\
+    \ tile_id:\n    start = tile_id * TILE_N\n    count = T.max(0, T.min(TILE_N, length[0]\
+    \ - start))\n    with T.SimtVF(threads=128):\n        with T.Parallel(TILE_N)\
+    \ as t:\n            T.buffer_store(scores, -T.infinity(\"float32\"), t)\n\n \
+    \   with T.serial(TILE_N) as t:\n        T.evaluate(T.copy(kv[row, base + start\
+    \ + t, :], k_ub))\n        with T.SimtVF(threads=128):\n            with T.Parallel(HEAD_DIM)\
+    \ as d:\n                T.buffer_store(\n                    product,\n     \
+    \               T.cast(q_ub[d], \"float32\")\n                    * T.cast(k_ub[d],\
+    \ \"float32\"),\n                    d,\n                )\n            T.reduce_sum(product,\
+    \ dot, dim=0, clear=True)\n            T.buffer_store(\n                scores,\n\
+    \                T.if_then_else(\n                    t < count,\n           \
+    \         dot[0] * softmax_scale,\n                    -T.infinity(\"float32\"\
+    ),\n                ),\n                t,\n            )\n"
+evidence:
+  positive:
+  - type: 规范直接违反
+    score: 40
+    desc: /home/s00910136/tilelang_adapt/ops-transformer/attention/mixed_quant_sparse_flash_mla/docs/torchapi_mixed_quant_sparse_flash_mla.md:257
+      规定“实际计算长度取该值与对应索引Tensor最后一维大小的较小值，超出索引宽度的部分不参与计算”。问题位置 line 216 直接使用未截断的 length[0]，而
+      /home/s00910136/tilelang_adapt/ops-transformer/experimental/attention/mixed_quant_sparse_flash_mla_dsl/tests/mqsmla_golden.py:173-174
+      对 length > width 直接 raise ValueError；实现既未按前者截断，也未按后者拒绝。
+  - type: 上下文防御缺失
+    score: 20
+    desc: formal file lines 511-523 仅在 length 为 None 时生成全宽 tensor，用户提供的 ori_lengths/cmp_lengths
+      原样保留；lines 409-410 只检查 dtype 和 shape。attention 内 line 216 没有 index_width 上界，gather
+      line 108 的 T.min(index_width, length[0]) 只限制索引读取，并未同步修正 attention 的 count。
+  - type: 可达数据流
+    score: 20
+    desc: 用户提供的 ori_topk_length 经 formal file lines 515-516 赋给 ori_lengths，在 lines
+      545-556 传给 gather，并在 lines 581-587 原样传给 attention；cmp 路径 lines 517-523、557-569、581-587
+      同理。具体可达例子：index_width=130、padded_width=256、length=131 时，第二 tile 的 count=3；line
+      108 使 col=130 的 K 为零，但 line 235 的 t < count 将该列视为有效，而按公开契约应只有 col=128、129 两列有效。
+  negative: []
+  confidence_value: 80%
+fix_suggestion: 在公开 wrapper 或 kernel 内统一计算 effective_length = min(max(length, 0),
+  index_width)，并将同一有效值用于 gather 和 attention 的 count；若选择遵循 CPU golden，则在启动前明确拒绝 length
+  > index_width。ORI 与 CMP 两条路径需保持一致。
+group_name: G05
+rule_file: tilelang-moe-quant.md
+canonical_id: tilelang-moe-quant/MQ-03
+submission_key: G05::tilelang-moe-quant/MQ-03

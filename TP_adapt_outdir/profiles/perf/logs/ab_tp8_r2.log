@@ -1,0 +1,6 @@
+[perf rank 0] ops=/usr/local/python3.12.13/lib/python3.12/site-packages/ops/__init__.py n1=8 device=npu:0 iters=5
+[perf rank 0] b1_s1        T=  1 fd= 0 meta=0.016ms op=0.260ms combined=0.287ms
+[perf rank 0] b8_s1        T=  8 fd= 0 meta=0.017ms op=0.261ms combined=0.290ms
+[perf rank 0] b16_s6       T= 96 fd= 0 meta=0.017ms op=0.265ms combined=0.291ms
+[perf rank 0] fd_b1_s32    T= 32 fd=44 meta=0.017ms op=0.260ms combined=0.288ms
+[perf rank 0] wrote /home/s00910136/tilelang_adapt/TP_adapt_outdir/profiles/perf/results/ab_tp8_r2_n18_rank0.json

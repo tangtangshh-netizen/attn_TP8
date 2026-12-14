@@ -1,0 +1,249 @@
+type: format
+check_id: file-format
+status: PARTIAL
+tools:
+  ruff:
+    version: 0.16.8
+    status: available
+  clang-format:
+    version: null
+    status: not_applicable
+python:
+  files_checked:
+  - ../cannbot_gen_workdir/mixed_quant_sparse_flash_mla/mixed_quant_sparse_flash_mla.py
+  - ../cannbot_gen_workdir/mixed_quant_sparse_flash_mla/test_mixed_quant_sparse_flash_mla.py
+  lint_issues:
+  - file_path: ../cannbot_gen_workdir/mixed_quant_sparse_flash_mla/mixed_quant_sparse_flash_mla.py
+    line: 13
+    column: 1
+    source: import math
+    code: I001
+    message: Import block is un-sorted or un-formatted
+    fix_suggestion: Organize imports
+  - file_path: ../cannbot_gen_workdir/mixed_quant_sparse_flash_mla/mixed_quant_sparse_flash_mla.py
+    line: 217
+    column: 9
+    source: '        with T.SimtVF(threads=128):'
+    code: SIM117
+    message: Use a single `with` statement with multiple contexts instead of nested
+      `with` statements
+    fix_suggestion: Combine `with` statements
+  - file_path: ../cannbot_gen_workdir/mixed_quant_sparse_flash_mla/mixed_quant_sparse_flash_mla.py
+    line: 328
+    column: 25
+    source: '            side_args = dict('
+    code: C408
+    message: Unnecessary `dict()` call (rewrite as a literal)
+    fix_suggestion: Rewrite as a literal
+  - file_path: ../cannbot_gen_workdir/mixed_quant_sparse_flash_mla/mixed_quant_sparse_flash_mla.py
+    line: 495
+    column: 18
+    source: '    rows, heads, dim = q.shape'
+    code: RUF059
+    message: Unpacked variable `dim` is never used
+    fix_suggestion: Prefix it with an underscore or any other dummy variable pattern
+  - file_path: ../cannbot_gen_workdir/mixed_quant_sparse_flash_mla/test_mixed_quant_sparse_flash_mla.py
+    line: 23
+    column: 33
+    source: 'import mqsmla_golden as golden  # noqa: E402'
+    code: RUF100
+    message: 'Unused `noqa` directive (non-enabled: `E402`)'
+    fix_suggestion: Remove unused `noqa` directive
+  - file_path: ../cannbot_gen_workdir/mixed_quant_sparse_flash_mla/test_mixed_quant_sparse_flash_mla.py
+    line: 24
+    column: 29
+    source: 'import test_constants as C  # noqa: E402'
+    code: RUF100
+    message: 'Unused `noqa` directive (non-enabled: `E402`)'
+    fix_suggestion: Remove unused `noqa` directive
+  - file_path: ../cannbot_gen_workdir/mixed_quant_sparse_flash_mla/test_mixed_quant_sparse_flash_mla.py
+    line: 25
+    column: 45
+    source: 'from mixed_quant_sparse_flash_mla import (  # noqa: E402'
+    code: RUF100
+    message: 'Unused `noqa` directive (non-enabled: `E402`)'
+    fix_suggestion: Remove unused `noqa` directive
+  - file_path: ../cannbot_gen_workdir/mixed_quant_sparse_flash_mla/test_mixed_quant_sparse_flash_mla.py
+    line: 515
+    column: 5
+    source: '    inputs, ref = golden.make_inputs('
+    code: RUF059
+    message: Unpacked variable `inputs` is never used
+    fix_suggestion: Prefix it with an underscore or any other dummy variable pattern
+  - file_path: ../cannbot_gen_workdir/mixed_quant_sparse_flash_mla/test_mixed_quant_sparse_flash_mla.py
+    line: 526
+    column: 12
+    source: '    args = dict('
+    code: C408
+    message: Unnecessary `dict()` call (rewrite as a literal)
+    fix_suggestion: Rewrite as a literal
+  format_issues:
+  - file_path: ../cannbot_gen_workdir/mixed_quant_sparse_flash_mla/mixed_quant_sparse_flash_mla.py
+    message: 需要Ruff格式化
+    diff: "--- /home/s00910136/tilelang_adapt/cannbot_gen_workdir/mixed_quant_sparse_flash_mla/mixed_quant_sparse_flash_mla.py\n\
+      +++ /home/s00910136/tilelang_adapt/cannbot_gen_workdir/mixed_quant_sparse_flash_mla/mixed_quant_sparse_flash_mla.py\n\
+      @@ -125,12 +125,8 @@\n                 with T.SimtVF(threads=128):\n       \
+      \              for d in T.Parallel(HEAD_DIM):\n                         group\
+      \ = d // group_size\n-                        scale_lo = T.Cast(\n-        \
+      \                    \"uint16\", raw[scale_offset + 2 * group]\n-          \
+      \              )\n-                        scale_hi = T.Cast(\n-           \
+      \                 \"uint16\", raw[scale_offset + 2 * group + 1]\n-         \
+      \               )\n+                        scale_lo = T.Cast(\"uint16\", raw[scale_offset\
+      \ + 2 * group])\n+                        scale_hi = T.Cast(\"uint16\", raw[scale_offset\
+      \ + 2 * group + 1])\n                         scale_bits = scale_lo | (scale_hi\
+      \ << 8)\n                         scale = T.reinterpret(\"bfloat16\", scale_bits)\n\
+      \ \n@@ -145,35 +141,17 @@\n                                 (packed >> 4) &\
+      \ 15,\n                             )\n                             magnitude\
+      \ = code & 7\n-                            value_f32 = T.if_then_else(\n-  \
+      \                              magnitude == 1, 0.5, 0.0\n-                 \
+      \           )\n-                            value_f32 = T.if_then_else(\n- \
+      \                               magnitude == 2, 1.0, value_f32\n-          \
+      \                  )\n-                            value_f32 = T.if_then_else(\n\
+      -                                magnitude == 3, 1.5, value_f32\n-         \
+      \                   )\n-                            value_f32 = T.if_then_else(\n\
+      -                                magnitude == 4, 2.0, value_f32\n-         \
+      \                   )\n-                            value_f32 = T.if_then_else(\n\
+      -                                magnitude == 5, 3.0, value_f32\n-         \
+      \                   )\n-                            value_f32 = T.if_then_else(\n\
+      -                                magnitude == 6, 4.0, value_f32\n-         \
+      \                   )\n-                            value_f32 = T.if_then_else(\n\
+      -                                magnitude == 7, 6.0, value_f32\n-         \
+      \                   )\n-                            value_f32 = T.if_then_else(\n\
+      -                                code >= 8, -value_f32, value_f32\n-       \
+      \                     )\n+                            value_f32 = T.if_then_else(magnitude\
+      \ == 1, 0.5, 0.0)\n+                            value_f32 = T.if_then_else(magnitude\
+      \ == 2, 1.0, value_f32)\n+                            value_f32 = T.if_then_else(magnitude\
+      \ == 3, 1.5, value_f32)\n+                            value_f32 = T.if_then_else(magnitude\
+      \ == 4, 2.0, value_f32)\n+                            value_f32 = T.if_then_else(magnitude\
+      \ == 5, 3.0, value_f32)\n+                            value_f32 = T.if_then_else(magnitude\
+      \ == 6, 4.0, value_f32)\n+                            value_f32 = T.if_then_else(magnitude\
+      \ == 7, 6.0, value_f32)\n+                            value_f32 = T.if_then_else(code\
+      \ >= 8, -value_f32, value_f32)\n                             value = T.cast(value_f32,\
+      \ \"bfloat16\")\n \n-                        scaled = T.cast(value, \"float32\"\
+      ) * T.cast(\n-                            scale, \"float32\"\n-            \
+      \            )\n+                        scaled = T.cast(value, \"float32\"\
+      ) * T.cast(scale, \"float32\")\n                         out[d] = T.cast(scaled,\
+      \ \"bfloat16\")\n \n             # Every padded column is owned by exactly one\
+      \ program, including\n@@ -224,8 +202,7 @@\n                 with T.Parallel(HEAD_DIM)\
+      \ as d:\n                     T.buffer_store(\n                         product,\n\
+      -                        T.cast(q_ub[d], \"float32\")\n-                   \
+      \     * T.cast(k_ub[d], \"float32\"),\n+                        T.cast(q_ub[d],\
+      \ \"float32\") * T.cast(k_ub[d], \"float32\"),\n                         d,\n\
+      \                     )\n                 T.reduce_sum(product, dot, dim=0,\
+      \ clear=True)\n@@ -252,14 +229,10 @@\n             with T.Parallel(HEAD_DIM)\
+      \ as d:\n                 T.buffer_store(acc, acc[d] * alpha[0], d)\n      \
+      \       with T.Parallel(TILE_N) as t:\n-                probability = T.if_then_else(\n\
+      -                    t < count, T.exp(scores[t] - new_m), 0.0\n-           \
+      \     )\n+                probability = T.if_then_else(t < count, T.exp(scores[t]\
+      \ - new_m), 0.0)\n                 T.buffer_store(scores, probability, t)\n\
+      \             T.reduce_sum(scores, tile_sum, dim=0, clear=True)\n-         \
+      \   T.buffer_store(\n-                l_state, l_state[0] * alpha[0] + tile_sum[0],\
+      \ 0\n-            )\n+            T.buffer_store(l_state, l_state[0] * alpha[0]\
+      \ + tile_sum[0], 0)\n \n         # The denominator uses FP32 exp values; PV\
+      \ explicitly rounds each\n         # probability through BF16 before multiplying\
+      \ the BF16 KV values.\n@@ -383,7 +356,9 @@\n         or metadata.dim() != 1\n\
+      \         or metadata.numel() != METADATA_SIZE\n     ):\n-        raise ValueError(\"\
+      metadata must be int32 [1024]; its FD fields are not consumed\")\n+        raise\
+      \ ValueError(\n+            \"metadata must be int32 [1024]; its FD fields are\
+      \ not consumed\"\n+        )\n \n \n def _run_side_gather(\n@@ -525,17 +500,13\
+      \ @@\n         cmp_lengths = torch.zeros((rows, 1), dtype=torch.int32, device=q.device)\n\
+      \ \n     scale = (\n-        float(softmax_scale)\n-        if softmax_scale\
+      \ is not None\n-        else 1.0 / math.sqrt(HEAD_DIM)\n+        float(softmax_scale)\
+      \ if softmax_scale is not None else 1.0 / math.sqrt(HEAD_DIM)\n     )\n    \
+      \ if not math.isfinite(scale) or scale <= 0:\n         raise ValueError(\"softmax_scale\
+      \ must be finite and positive\")\n \n     ori_padded = ((ori_width + TILE_N\
+      \ - 1) // TILE_N) * TILE_N\n-    cmp_padded = (\n-        ((cmp_width + TILE_N\
+      \ - 1) // TILE_N) * TILE_N if has_cmp else 0\n-    )\n+    cmp_padded = ((cmp_width\
+      \ + TILE_N - 1) // TILE_N) * TILE_N if has_cmp else 0\n     total_width = ori_padded\
+      \ + cmp_padded\n     # Every workspace column is written by the gather kernel,\
+      \ including all\n     # padding columns, so no host-side zero initialization\
+      \ is required.\n@@ -568,15 +539,11 @@\n             col_offset=ori_padded,\n\
+      \         )\n \n-    key = _attention_key(\n-        rows, heads, ori_padded,\
+      \ cmp_padded, has_cmp, scale\n-    )\n+    key = _attention_key(rows, heads,\
+      \ ori_padded, cmp_padded, has_cmp, scale)\n     with _LOCK:\n         fn = _ATTENTION_KERNELS.get(key)\n\
+      \         if fn is None:\n-            fn = _build_attention(\n-           \
+      \     rows, heads, ori_padded, cmp_padded, has_cmp, scale\n-            )\n\
+      +            fn = _build_attention(rows, heads, ori_padded, cmp_padded, has_cmp,\
+      \ scale)\n             _ATTENTION_KERNELS[key] = fn\n     actual_out, actual_lse\
+      \ = fn(\n         q,\n\n"
+  - file_path: ../cannbot_gen_workdir/mixed_quant_sparse_flash_mla/test_mixed_quant_sparse_flash_mla.py
+    message: 需要Ruff格式化
+    diff: "--- /home/s00910136/tilelang_adapt/cannbot_gen_workdir/mixed_quant_sparse_flash_mla/test_mixed_quant_sparse_flash_mla.py\n\
+      +++ /home/s00910136/tilelang_adapt/cannbot_gen_workdir/mixed_quant_sparse_flash_mla/test_mixed_quant_sparse_flash_mla.py\n\
+      @@ -51,7 +51,9 @@\n     max_relative = 0.0\n     if bad.any():\n         diff\
+      \ = np.abs(ref - real)\n-        scale = np.maximum(np.maximum(np.abs(real),\
+      \ np.abs(ref)), 1.0 / (1 << 14) / 0.005)\n+        scale = np.maximum(\n+  \
+      \          np.maximum(np.abs(real), np.abs(ref)), 1.0 / (1 << 14) / 0.005\n\
+      +        )\n         relative = diff[bad] / (scale[bad] + 10e-10)\n        \
+      \ max_relative = float(relative.max())\n     print(\n@@ -86,9 +88,7 @@\n   \
+      \  )\n     ori_table = _to_npu(packed[\"ori\"][\"block_table\"])\n     ori_indices\
+      \ = _to_npu(ref[\"ori_sparse_indices\"].reshape(rows, 1, -1))\n-    ori_lengths\
+      \ = _to_npu(\n-        inputs.get(\"ori_topk_length\", ref[\"ori_topk_length\"\
+      ])\n-    )\n+    ori_lengths = _to_npu(inputs.get(\"ori_topk_length\", ref[\"\
+      ori_topk_length\"]))\n     if ori_lengths is not None:\n         ori_lengths\
+      \ = ori_lengths.reshape(rows, 1)\n \n@@ -101,9 +101,7 @@\n         )\n     \
+      \    cmp_table = _to_npu(packed[\"cmp\"][\"block_table\"])\n         cmp_indices\
+      \ = _to_npu(ref[\"cmp_sparse_indices\"].reshape(rows, 1, -1))\n-        cmp_lengths\
+      \ = _to_npu(\n-            inputs.get(\"cmp_topk_length\", ref[\"cmp_topk_length\"\
+      ])\n-        )\n+        cmp_lengths = _to_npu(inputs.get(\"cmp_topk_length\"\
+      , ref[\"cmp_topk_length\"]))\n         if cmp_lengths is not None:\n       \
+      \      cmp_lengths = cmp_lengths.reshape(rows, 1)\n     else:\n@@ -146,9 +144,7\
+      \ @@\n     finite_ref = torch.isfinite(lse_ref)\n     max_lse_error = float(lse_error[finite_ref].max())\
+      \ if finite_ref.any() else 0.0\n     max_lse_nan = int(torch.isnan(lse_real).sum())\n\
+      -    nonfinite_match = bool(\n-        torch.equal(lse_real[~finite_ref], lse_ref[~finite_ref])\n\
+      -    )\n+    nonfinite_match = bool(torch.equal(lse_real[~finite_ref], lse_ref[~finite_ref]))\n\
+      \     print(\n         f\"[{case}] lse max_abs_finite={max_lse_error:.9g} nan={max_lse_nan}\
+      \ \"\n         f\"nonfinite_ref_exact={nonfinite_match} \"\n@@ -371,12 +367,8\
+      \ @@\n     )\n     ori_table = _to_npu(packed[\"ori\"][\"block_table\"])\n \
+      \    cmp_table = _to_npu(packed[\"cmp\"][\"block_table\"])\n-    ori_indices\
+      \ = _to_npu(\n-        global_ref[\"ori_sparse_indices\"].reshape(rows, 1, -1)\n\
+      -    )\n-    cmp_indices = _to_npu(\n-        global_ref[\"cmp_sparse_indices\"\
+      ].reshape(rows, 1, -1)\n-    )\n+    ori_indices = _to_npu(global_ref[\"ori_sparse_indices\"\
+      ].reshape(rows, 1, -1))\n+    cmp_indices = _to_npu(global_ref[\"cmp_sparse_indices\"\
+      ].reshape(rows, 1, -1))\n     ori_lengths = _to_npu(global_ref[\"ori_topk_length\"\
+      ].reshape(rows, 1))\n     cmp_lengths = _to_npu(global_ref[\"cmp_topk_length\"\
+      ].reshape(rows, 1))\n     scale = float(global_ref[\"softmax_scale\"])\n@@ -427,9\
+      \ +419,7 @@\n         assert out.shape == (rows, shard_heads, C.D)\n       \
+      \  assert lse.shape == (1, rows, shard_heads)\n         shard_expected = expected_shard\n\
+      -        pass_rate, max_abs = _compare_output(\n-            out, shard_expected,\
+      \ f\"C5_shard{shard}\"\n-        )\n+        pass_rate, max_abs = _compare_output(out,\
+      \ shard_expected, f\"C5_shard{shard}\")\n         lse_error = (lse.cpu() - expected_lse_shard).abs()\n\
+      \         max_lse_error = float(lse_error.max())\n         assert max_lse_error\
+      \ < 1e-5\n@@ -450,10 +440,8 @@\n     expected_lse_global = torch.cat(expected_lses,\
+      \ dim=2)\n     overall_pass, overall_max_abs = _compare_output(\n         joined,\
+      \ expected_global, \"C5_joined\"\n-    )\n-    overall_lse_error = float(\n\
+      -        (joined_lse - expected_lse_global).abs().max()\n     )\n+    overall_lse_error\
+      \ = float((joined_lse - expected_lse_global).abs().max())\n     assert overall_pass\
+      \ >= 99.5\n     assert overall_lse_error < 1e-5\n     print(\n@@ -528,14 +516,14\
+      \ @@\n         ori_kv=_to_npu(packed[\"ori\"][\"phys\"][\"row\"]).reshape(\n\
+      \             packed[\"ori\"][\"num_phys_blocks\"], 64, 1, C.KV_ROW_BYTES_ORI\n\
+      \         ),\n-        ori_sparse_indices=_to_npu(\n-            ref[\"ori_sparse_indices\"\
+      ].reshape(rows, 1, -1)\n-        ),\n+        ori_sparse_indices=_to_npu(ref[\"\
+      ori_sparse_indices\"].reshape(rows, 1, -1)),\n         ori_block_table=_to_npu(packed[\"\
+      ori\"][\"block_table\"]),\n         cu_seqlens_q=_to_npu(ref[\"cu_seqlens_q\"\
+      ]),\n         ori_topk_length=_to_npu(ref[\"ori_topk_length\"].reshape(rows,\
+      \ 1)),\n         sinks=_to_npu(ref[\"sinks\"]),\n-        metadata=torch.zeros(C.MQSMLA_METADATA_TOTAL_SIZE,\
+      \ dtype=torch.int32, device=\"npu\"),\n+        metadata=torch.zeros(\n+   \
+      \         C.MQSMLA_METADATA_TOTAL_SIZE, dtype=torch.int32, device=\"npu\"\n\
+      +        ),\n         quant_mode=1,\n         softmax_scale=float(ref[\"softmax_scale\"\
+      ]),\n         return_softmax_lse=True,\n@@ -580,8 +568,13 @@\n def test_out_lse_write_and_inputs_unchanged():\n\
+      \     args = _c1_device_inputs()\n     protected_names = (\n-        \"q\",\
+      \ \"sinks\", \"ori_kv\", \"ori_sparse_indices\",\n-        \"ori_block_table\"\
+      , \"cu_seqlens_q\", \"ori_topk_length\",\n+        \"q\",\n+        \"sinks\"\
+      ,\n+        \"ori_kv\",\n+        \"ori_sparse_indices\",\n+        \"ori_block_table\"\
+      ,\n+        \"cu_seqlens_q\",\n+        \"ori_topk_length\",\n     )\n     before\
+      \ = {name: args[name].clone() for name in protected_names}\n     out = torch.full_like(args[\"\
+      q\"], 7.0)\n@@ -619,9 +612,7 @@\n \n \n def main():\n-    selected = os.environ.get(\n\
+      -        \"MQSMLA_TEST_CASES\", \"C1,C2,C3,C4,C5,WIDTH130\"\n-    ).split(\"\
+      ,\")\n+    selected = os.environ.get(\"MQSMLA_TEST_CASES\", \"C1,C2,C3,C4,C5,WIDTH130\"\
+      ).split(\",\")\n     runners = {\n         \"C1\": run_c1,\n         \"C2\"\
+      : run_c2,\n\n"
+cpp:
+  files_checked: []
+  format_issues: []
+markdown:
+  files_checked: []
+skipped_files:
+- file_path: ../cannbot_gen_workdir/mixed_quant_sparse_flash_mla/design.md
+  reason: Markdown 不运行格式工具，由 references/doc-style.md 检视
+execution_errors: []

@@ -1,0 +1,52 @@
+type: clause
+clause_id: PERF-5
+clause_title: 避免 GM 重复读取
+status: SUSPICIOUS
+confidence: LOW
+problem_desc: attention 对同一 workspace K token 在 QK 阶段和 PV 阶段分别发起一次 GM->UB copy； 两次读取的
+  row、base、start、t 和 512 维切片完全相同，中间没有改写该 workspace。 每个 row/head task 都存在这一重复流量，跨 head
+  也会再次读取同一行 KV。 可将 tile K 常驻 UB 以消除 QK/PV 间的重复读取，但一份 128x512 BF16 K tile 需要 131072
+  字节，另有对齐、版本和寄存器成本；目标 UB 容量、实际版本数及并行度 尚未核实，因此这里只提出复用候选，不认定为已证实的性能缺陷。
+code_snippet:
+  file_path: /home/s00910136/tilelang_adapt/cannbot_gen_workdir/mixed_quant_sparse_flash_mla/mixed_quant_sparse_flash_mla.py
+  start_line: 221
+  end_line: 267
+  code: "with T.serial(TILE_N) as t:\n    T.evaluate(T.copy(kv[row, base + start +\
+    \ t, :], k_ub))\n    with T.SimtVF(threads=128):\n        with T.Parallel(HEAD_DIM)\
+    \ as d:\n            T.buffer_store(\n                product,\n             \
+    \   T.cast(q_ub[d], \"float32\")\n                * T.cast(k_ub[d], \"float32\"\
+    ),\n                d,\n            )\n        T.reduce_sum(product, dot, dim=0,\
+    \ clear=True)\n        T.buffer_store(\n            scores,\n            T.if_then_else(\n\
+    \                t < count,\n                dot[0] * softmax_scale,\n       \
+    \         -T.infinity(\"float32\"),\n            ),\n            t,\n        )\n\
+    \nwith T.SimtVF(threads=128):\n    T.reduce_max(scores, tile_max, dim=0, clear=True)\n\
+    \    old_m = m_state[0]\n    candidate_m = T.max(old_m, T.max(tile_max[0], 0.0))\n\
+    \    new_m = T.if_then_else(count > 0, candidate_m, old_m)\n    rescale = T.exp(old_m\
+    \ - new_m)\n    # Also covers old_m == new_m == -inf for an empty -inf-sink row.\n\
+    \    rescale = T.if_then_else(old_m == new_m, 1.0, rescale)\n    T.buffer_store(alpha,\
+    \ rescale, 0)\n    T.buffer_store(m_state, new_m, 0)\n    with T.Parallel(HEAD_DIM)\
+    \ as d:\n        T.buffer_store(acc, acc[d] * alpha[0], d)\n    with T.Parallel(TILE_N)\
+    \ as t:\n        probability = T.if_then_else(\n            t < count, T.exp(scores[t]\
+    \ - new_m), 0.0\n        )\n        T.buffer_store(scores, probability, t)\n \
+    \   T.reduce_sum(scores, tile_sum, dim=0, clear=True)\n    T.buffer_store(\n \
+    \       l_state, l_state[0] * alpha[0] + tile_sum[0], 0\n    )\n\n# The denominator\
+    \ uses FP32 exp values; PV explicitly rounds each\n# probability through BF16\
+    \ before multiplying the BF16 KV values.\nwith T.serial(TILE_N) as t:\n    T.evaluate(T.copy(kv[row,\
+    \ base + start + t, :], k_ub))\n"
+evidence:
+  positive:
+  - type: 可达数据流
+    score: 20
+    desc: L222 与 L267 均读取 kv[row, base + start + t, :]，对应同一 row/head task 内同一 token
+      的相同 GM 地址；L221-L240 只更新 product、dot 和 scores， L242-L262 只更新 softmax 状态，未写 workspace。公开调用的每个
+      ORI/CMP tile 都会执行这两个循环，因此重复读取路径可达。按源码 shape 计算， 缓存一个 tile 的额外 K 存储为 128*512*2=131072
+      字节。
+  negative: []
+  confidence_value: 20%
+fix_suggestion: 对代表性 K_o/K_c、行长和 H 统计实际 GM 流量并获取编译后的 UB 占用、buffer 版本与 task 并行度；若容量允许，保留当前
+  tile 的 K 数据供 QK/PV 共用，或评估 跨 head 共享 KV 的任务组织。若容量导致版本、occupancy 或流水收益下降，则保留 当前以重复读取换较小
+  UB footprint 的方案。
+group_name: G10
+rule_file: tilelang-perf.md
+canonical_id: tilelang-perf/PERF-5
+submission_key: G10::tilelang-perf/PERF-5

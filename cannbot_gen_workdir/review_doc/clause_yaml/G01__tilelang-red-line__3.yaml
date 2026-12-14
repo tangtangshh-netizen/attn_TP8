@@ -1,0 +1,32 @@
+type: clause
+clause_id: '3'
+clause_title: 确保有符号整数运算不溢出
+status: SUSPICIOUS
+confidence: LOW
+problem_desc: rows、heads、index_width、table/page shape 等来自公开 tensor shape，kernel 中存在
+  rows * padded_width、pid // heads、tile_id * 128、base + start + t、 row * total_width
+  相关动态地址/索引表达式。当前材料没有给出这些 shape 的 公开最大值，也没有核实 lowering 后各操作数的 IR dtype 与扩宽发生位置，因而
+  无法按条例排除大形状下 int32 中间乘法、加法或 flatten offset 溢出；需补充 最大 T/H/K/B/P/page_size 及 IR 位宽证据后确认。
+code_snippet:
+  file_path: /home/s00910136/tilelang_adapt/cannbot_gen_workdir/mixed_quant_sparse_flash_mla/mixed_quant_sparse_flash_mla.py
+  start_line: 92
+  end_line: 94
+  code: "with T.Kernel(programs) as pid:\n    row = pid // padded_width\n    col =\
+    \ pid % padded_width\n"
+evidence:
+  positive:
+  - type: 上下文防御缺失
+    score: 20
+    desc: 主文件 L81 直接以 rows * padded_width 计算 programs，L92-L94 解码 pid；L214-L222 和 L266-L267
+      使用 tile_id * TILE_N、base + start + t 索引 workspace，L287、L302-L304 另有 rows * heads
+      与 pid // heads。 公开校验 L369-L412、L495-L544 未给出或限制这些 shape 的最大安全范围， 也未在乘法前显式扩宽；正式
+      design.md L41-L55 只声明 shape/dtype， 未提供最大 shape，因此无法证明合法输入范围内所有中间值安全。
+  negative: []
+  confidence_value: 20%
+fix_suggestion: 先补充公开最大 rows/heads/index 宽度/batch/table/page 数和 page_size，逐项 核算 grid、tile
+  偏移及 GM flatten offset 的上界，并检查实际 lowering IR 的 operand dtype。若上界或 IR 表明可能超过 int32，应在乘法/加法前显式提升到
+  足够宽的有符号整数，并同步核查相关地址计算；若全部可证明安全，则记录边界 和 IR 证据后关闭此项。
+group_name: G01
+rule_file: tilelang-red-line.md
+canonical_id: tilelang-red-line/3
+submission_key: G01::tilelang-red-line/3

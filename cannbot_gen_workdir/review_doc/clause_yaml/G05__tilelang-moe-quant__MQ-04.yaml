@@ -1,0 +1,8 @@
+type: clause
+clause_id: MQ-04
+clause_title: 量化 dtype 与逻辑/物理存储一致
+status: PASS
+group_name: G05
+rule_file: tilelang-moe-quant.md
+canonical_id: tilelang-moe-quant/MQ-04
+submission_key: G05::tilelang-moe-quant/MQ-04

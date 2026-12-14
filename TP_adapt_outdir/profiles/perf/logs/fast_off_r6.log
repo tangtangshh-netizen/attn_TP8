@@ -1,0 +1,4 @@
+[perf rank 0] ops=/home/s00910136/tilelang_adapt/TP_adapt_outdir/profiles/perf/official_site/ops/__init__.py n1=64 device=npu:0 iters=5
+[perf rank 0] b1_s1        T=  1 fd= 0 meta=0.017ms op=0.295ms combined=0.320ms
+[perf rank 0] b16_s6       T= 96 fd= 0 meta=0.016ms op=0.296ms combined=0.324ms
+[perf rank 0] wrote /home/s00910136/tilelang_adapt/TP_adapt_outdir/profiles/perf/results/fast_off_r6_n164_rank0.json

@@ -1,0 +1,356 @@
+[smoke] model_dir=/home/s00910136/tilelang_adapt/TP_adapt_outdir/tests/model_smoke/minimal_model_bf16 tp=8 tag=tp8_heads
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+(MainProcess pid=59829) INFO 12-13 16:36:56 [startup.py:96] non-default args: {'skip_tokenizer_init': True, 'trust_remote_code': True, 'load_format': 'dummy', 'dtype': 'bfloat16', 'max_model_len': 1024, 'tensor_parallel_size': 8, 'eplb_config': EPLBConfig(window_size=1000, step_interval=3000, num_redundant_experts=None, log_balancedness=False, log_balancedness_interval=1, use_async=True, policy='default', communicator=None, enable_migration_batching=False), 'enable_prefix_caching': False, 'gpu_memory_utilization': 0.55, 'max_num_batched_tokens': 512, 'max_num_seqs': 2, 'disable_log_stats': True, 'enforce_eager': True, 'language_model_only': True, 'worker_extension_cls': 'model_smoke.run_llm_smoke.HeadProbe', 'model': '/home/s00910136/tilelang_adapt/TP_adapt_outdir/tests/model_smoke/minimal_model_bf16'}
+(MainProcess pid=59829) WARNING 12-13 16:36:56 [cache.py:143] The kv-cache-dtype 'fp8' already exists and will be overwritten by handler <class 'vllm_ascend.core.kv_cache_dtype_handlers.Fp8AscendHandler'>.
+[transformers] The explicitly set RoPE scaling factor (config.rope_parameters['factor'] = 16) does not match the ratio implicitly set by other parameters (implicit factor = post-yarn context length / pre-yarn context length = config.max_position_embeddings / config.rope_parameters['original_max_position_embeddings'] = 0.125). Using the explicit factor (16) in YaRN. This may cause unexpected behaviour in model usage, please correct the 'original_max_position_embeddings' fields in the model config.
+(MainProcess pid=59829) INFO 12-13 16:36:56 [model.py:761] Resolved architecture: DeepseekV41ForCausalLM
+(MainProcess pid=59829) INFO 12-13 16:36:56 [model.py:789] Defaulting to tokenizer_mode='deepseek_v41' for DeepseekV41ForCausalLM
+(MainProcess pid=59829) INFO 12-13 16:36:56 [model.py:2214] Using max model len 1024
+(MainProcess pid=59829) WARNING 12-13 16:36:56 [model.py:1136] Model does not support mm_device_do_normalize, forcing mm_device_do_normalize = False.
+(MainProcess pid=59829) INFO 12-13 16:36:56 [model.py:984] All limits of multimodal modalities supported by the model are set to 0, running in text-only mode.
+(MainProcess pid=59829) INFO 12-13 16:36:56 [model.py:1041] Disabled mm_prefix attention mode because multimodal inputs are configuration-disabled. Attention backends without mm_prefix support may now be selected.
+(MainProcess pid=59829) INFO 12-13 16:36:56 [scheduler.py:354] Chunked prefill is enabled with max_num_batched_tokens=512.
+(MainProcess pid=59829) WARNING 12-13 16:36:56 [vllm.py:1709] Enforce eager set, disabling torch.compile, CUDAGraphs, and JIT kernel warmup. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none and --kernel_config.enable_jit_warmup=False
+(MainProcess pid=59829) WARNING 12-13 16:36:56 [vllm.py:1733] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+(MainProcess pid=59829) INFO 12-13 16:36:56 [kernel.py:517] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['native'])
+(MainProcess pid=59829) INFO 12-13 16:36:56 [vllm.py:1917] Cudagraph is disabled under eager mode
+(MainProcess pid=59829) INFO 12-13 16:36:56 [utils.py:232] No ModelSlim quantization signature detected from model files for "/home/s00910136/tilelang_adapt/TP_adapt_outdir/tests/model_smoke/minimal_model_bf16". To force a quantization method, pass "--quantization <method>" explicitly.
+(MainProcess pid=59829) WARNING 12-13 16:36:56 [platform.py:1128] GPU-specific parameter is not supported on Ascend. parameter=disable_cascade_attn, value=True, action: resetting to False.
+(MainProcess pid=59829) INFO 12-13 16:36:56 [platform.py:1342] The timeout interval of the HCCL operator is 1836s. Timeout in seconds for execute_model RPC calls in multiprocessing must be greater than 1836s, Set VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS=3000
+INFO 12-13 16:36:56 [config.py:641] [vllm-ascend] [observability] - [runtime_config] bootstrap defaults (+ overlay) path=/home/s00910136/tilelang_adapt/TP_adapt_outdir/tests/runtime/config/runtime_config.json will_persist=False (overwrites existing file when persisting)
+INFO 12-13 16:36:56 [config.py:548] [vllm-ascend] [observability] - [runtime_config] path=/home/s00910136/tilelang_adapt/TP_adapt_outdir/tests/runtime/config/runtime_config.json explicit_path=False report_dir=/home/s00910136/tilelang_adapt/TP_adapt_outdir/tests/runtime/report hot_reload=False persisted=False
+INFO 12-13 16:36:56 [config.py:562] [vllm-ascend] [observability] - [runtime_config] hot-reload disabled (set additional_config.runtime_config_hot_reload=true to enable; dump.manual_dump also requires hot-reload)
+INFO 12-13 16:36:56 [logger.py:158] [vllm-ascend] - [ascend_log] applied level=INFO debug=[] modules={}
+(MainProcess pid=59829) INFO 12-13 16:36:56 [ascend_config.py:965] FlashComm1 is disabled. Using flashinfer_all2allv as the all2all backend.
+(MainProcess pid=59829) INFO 12-13 16:36:56 [platform.py:1681] Compilation disabled, using eager mode by default
+[W1213 16:36:58.161946123 Module.cpp:237] Warning: AclrtGetDeviceInfo failed to get total global memory, error code is 507899. The possible cause is that the driver version is too old or does not match CANN. Fall back to aclrtGetMemInfo. Please upgrade the driver to the matching version. (function operator())
+(MainProcess pid=59829) WARNING 12-13 16:36:58 [warnings.py:112] /usr/local/python3.12.13/lib/python3.12/site-packages/fla_npu/__init__.py:296: RuntimeWarning: fla_npu: normalized package-local ASCEND_CUSTOM_OPP_PATH entries to overlay-first vendor order and removed legacy OPP-root/op_api-lib entries.
+(MainProcess pid=59829) INFO 12-13 16:36:58 [utils.py:1644] Block size is set to 128 if prefix cache or chunked prefill is enabled.
+(MainProcess pid=59829) INFO 12-13 16:36:58 [platform.py:2131] Set PYTORCH_NPU_ALLOC_CONF=expandable_segments:True
+(MainProcess pid=59829) INFO 12-13 16:36:58 [compilation.py:393] Enabled custom fusions: norm_quant, act_quant
+(MainProcess pid=59829) INFO 12-13 16:36:58 [numa_utils.py:575] Automatic NUMA binding unavailable on this host; starting unbound. Enable debug logging for the skip reason.
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+INFO 12-13 16:37:05 [logger.py:158] [vllm-ascend] - [ascend_log] applied level=INFO debug=[] modules={}
+(EngineCore pid=59872) INFO 12-13 16:37:05 [__init__.py:113] Registered model loader `<class 'vllm_ascend.model_loader.bigtensorloader.bigtensorloader.BigTensorLoader'>` with load format `bigtensorloader`
+(EngineCore pid=59872) INFO 12-13 16:37:05 [__init__.py:113] Registered model loader `<class 'vllm_ascend.model_loader.netloader.netloader.ModelNetLoaderElastic'>` with load format `netloader`
+(EngineCore pid=59872) INFO 12-13 16:37:05 [__init__.py:113] Registered model loader `<class 'vllm_ascend.model_loader.rfork.rfork_loader.RForkModelLoader'>` with load format `rfork`
+(EngineCore pid=59872) INFO 12-13 16:37:05 [core.py:153] Initializing a V1 LLM engine (v0.34.0) with config: model='/home/s00910136/tilelang_adapt/TP_adapt_outdir/tests/model_smoke/minimal_model_bf16', speculative_config=None, tokenizer='/home/s00910136/tilelang_adapt/TP_adapt_outdir/tests/model_smoke/minimal_model_bf16', skip_tokenizer_init=True, tokenizer_mode=deepseek_v41, revision=None, tokenizer_revision=None, trust_remote_code=True, dtype=torch.bfloat16, max_seq_len=1024, download_dir=None, load_format=dummy, tensor_parallel_size=8, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=True, quantization=None, quantization_config=None, enforce_eager=True, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=npu, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=/home/s00910136/tilelang_adapt/TP_adapt_outdir/tests/model_smoke/minimal_model_bf16, enable_prefix_caching=False, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'vllm_ascend.compilation.compiler_interface.AscendCompiler', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_token_budget': 5120, 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [512], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.NONE: 0>, 'use_breakable_cudagraph': False, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [], 'prefill_cudagraph_capture_token_sizes': None, 'max_prefill_cudagraph_capture_tokens': None, 'decode_cudagraph_capture_request_sizes': None, 'max_decode_cudagraph_capture_requests': None, 'max_decode_cudagraph_capture_tokens': None, 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 0, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_rocm_aiter_gemm_warmup=False, enable_cutedsl_warmup=True, enable_jit_warmup=False, monokernel=False, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None, rdna_hybrid_w4a16_prefill_dequant='disable')
+(EngineCore pid=59872) INFO 12-13 16:37:05 [multiproc_executor.py:191] DP group leader: node_rank=0, node_rank_within_dp=0, master_addr=127.0.0.1, mq_connect_ip=179.228.2.2 (local), world_size=8, local_world_size=8
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+(VllmWorker-3 pid=59914) INFO 12-13 16:37:14 [__init__.py:113] Registered model loader `<class 'vllm_ascend.model_loader.bigtensorloader.bigtensorloader.BigTensorLoader'>` with load format `bigtensorloader`
+(VllmWorker-3 pid=59914) INFO 12-13 16:37:14 [__init__.py:113] Registered model loader `<class 'vllm_ascend.model_loader.netloader.netloader.ModelNetLoaderElastic'>` with load format `netloader`
+(VllmWorker-2 pid=59912) INFO 12-13 16:37:14 [__init__.py:113] Registered model loader `<class 'vllm_ascend.model_loader.bigtensorloader.bigtensorloader.BigTensorLoader'>` with load format `bigtensorloader`
+(VllmWorker-2 pid=59912) INFO 12-13 16:37:14 [__init__.py:113] Registered model loader `<class 'vllm_ascend.model_loader.netloader.netloader.ModelNetLoaderElastic'>` with load format `netloader`
+(VllmWorker-3 pid=59914) INFO 12-13 16:37:14 [__init__.py:113] Registered model loader `<class 'vllm_ascend.model_loader.rfork.rfork_loader.RForkModelLoader'>` with load format `rfork`
+(VllmWorker-2 pid=59912) INFO 12-13 16:37:14 [__init__.py:113] Registered model loader `<class 'vllm_ascend.model_loader.rfork.rfork_loader.RForkModelLoader'>` with load format `rfork`
+(VllmWorker-7 pid=59916) INFO 12-13 16:37:14 [__init__.py:113] Registered model loader `<class 'vllm_ascend.model_loader.bigtensorloader.bigtensorloader.BigTensorLoader'>` with load format `bigtensorloader`
+(VllmWorker-7 pid=59916) INFO 12-13 16:37:14 [__init__.py:113] Registered model loader `<class 'vllm_ascend.model_loader.netloader.netloader.ModelNetLoaderElastic'>` with load format `netloader`
+(VllmWorker-7 pid=59916) INFO 12-13 16:37:14 [__init__.py:113] Registered model loader `<class 'vllm_ascend.model_loader.rfork.rfork_loader.RForkModelLoader'>` with load format `rfork`
+(VllmWorker-5 pid=59917) INFO 12-13 16:37:14 [__init__.py:113] Registered model loader `<class 'vllm_ascend.model_loader.bigtensorloader.bigtensorloader.BigTensorLoader'>` with load format `bigtensorloader`
+(VllmWorker-5 pid=59917) INFO 12-13 16:37:14 [__init__.py:113] Registered model loader `<class 'vllm_ascend.model_loader.netloader.netloader.ModelNetLoaderElastic'>` with load format `netloader`
+(VllmWorker-5 pid=59917) INFO 12-13 16:37:14 [__init__.py:113] Registered model loader `<class 'vllm_ascend.model_loader.rfork.rfork_loader.RForkModelLoader'>` with load format `rfork`
+(VllmWorker-1 pid=59913) INFO 12-13 16:37:14 [__init__.py:113] Registered model loader `<class 'vllm_ascend.model_loader.bigtensorloader.bigtensorloader.BigTensorLoader'>` with load format `bigtensorloader`
+(VllmWorker-1 pid=59913) INFO 12-13 16:37:14 [__init__.py:113] Registered model loader `<class 'vllm_ascend.model_loader.netloader.netloader.ModelNetLoaderElastic'>` with load format `netloader`
+(VllmWorker-1 pid=59913) INFO 12-13 16:37:14 [__init__.py:113] Registered model loader `<class 'vllm_ascend.model_loader.rfork.rfork_loader.RForkModelLoader'>` with load format `rfork`
+(VllmWorker-0 pid=59909) INFO 12-13 16:37:14 [__init__.py:113] Registered model loader `<class 'vllm_ascend.model_loader.bigtensorloader.bigtensorloader.BigTensorLoader'>` with load format `bigtensorloader`
+(VllmWorker-0 pid=59909) INFO 12-13 16:37:14 [__init__.py:113] Registered model loader `<class 'vllm_ascend.model_loader.netloader.netloader.ModelNetLoaderElastic'>` with load format `netloader`
+(VllmWorker-0 pid=59909) INFO 12-13 16:37:14 [__init__.py:113] Registered model loader `<class 'vllm_ascend.model_loader.rfork.rfork_loader.RForkModelLoader'>` with load format `rfork`
+(VllmWorker-6 pid=59918) INFO 12-13 16:37:14 [__init__.py:113] Registered model loader `<class 'vllm_ascend.model_loader.bigtensorloader.bigtensorloader.BigTensorLoader'>` with load format `bigtensorloader`
+(VllmWorker-6 pid=59918) INFO 12-13 16:37:14 [__init__.py:113] Registered model loader `<class 'vllm_ascend.model_loader.netloader.netloader.ModelNetLoaderElastic'>` with load format `netloader`
+(VllmWorker-6 pid=59918) INFO 12-13 16:37:14 [__init__.py:113] Registered model loader `<class 'vllm_ascend.model_loader.rfork.rfork_loader.RForkModelLoader'>` with load format `rfork`
+(VllmWorker-4 pid=59915) INFO 12-13 16:37:14 [__init__.py:113] Registered model loader `<class 'vllm_ascend.model_loader.bigtensorloader.bigtensorloader.BigTensorLoader'>` with load format `bigtensorloader`
+(VllmWorker-4 pid=59915) INFO 12-13 16:37:14 [__init__.py:113] Registered model loader `<class 'vllm_ascend.model_loader.netloader.netloader.ModelNetLoaderElastic'>` with load format `netloader`
+(VllmWorker-4 pid=59915) INFO 12-13 16:37:14 [__init__.py:113] Registered model loader `<class 'vllm_ascend.model_loader.rfork.rfork_loader.RForkModelLoader'>` with load format `rfork`
+[W1213 16:37:14.614839850 Module.cpp:237] Warning: AclrtGetDeviceInfo failed to get total global memory, error code is 507899. The possible cause is that the driver version is too old or does not match CANN. Fall back to aclrtGetMemInfo. Please upgrade the driver to the matching version. (function operator())
+[W1213 16:37:14.624475637 Module.cpp:237] Warning: AclrtGetDeviceInfo failed to get total global memory, error code is 507899. The possible cause is that the driver version is too old or does not match CANN. Fall back to aclrtGetMemInfo. Please upgrade the driver to the matching version. (function operator())
+[W1213 16:37:14.674316254 Module.cpp:237] Warning: AclrtGetDeviceInfo failed to get total global memory, error code is 507899. The possible cause is that the driver version is too old or does not match CANN. Fall back to aclrtGetMemInfo. Please upgrade the driver to the matching version. (function operator())
+[W1213 16:37:14.785688410 Module.cpp:237] Warning: AclrtGetDeviceInfo failed to get total global memory, error code is 507899. The possible cause is that the driver version is too old or does not match CANN. Fall back to aclrtGetMemInfo. Please upgrade the driver to the matching version. (function operator())
+[W1213 16:37:14.844618374 Module.cpp:237] Warning: AclrtGetDeviceInfo failed to get total global memory, error code is 507899. The possible cause is that the driver version is too old or does not match CANN. Fall back to aclrtGetMemInfo. Please upgrade the driver to the matching version. (function operator())
+[W1213 16:37:14.953722667 Module.cpp:237] Warning: AclrtGetDeviceInfo failed to get total global memory, error code is 507899. The possible cause is that the driver version is too old or does not match CANN. Fall back to aclrtGetMemInfo. Please upgrade the driver to the matching version. (function operator())
+[W1213 16:37:14.982268905 Module.cpp:237] Warning: AclrtGetDeviceInfo failed to get total global memory, error code is 507899. The possible cause is that the driver version is too old or does not match CANN. Fall back to aclrtGetMemInfo. Please upgrade the driver to the matching version. (function operator())
+[W1213 16:37:14.999555671 Module.cpp:237] Warning: AclrtGetDeviceInfo failed to get total global memory, error code is 507899. The possible cause is that the driver version is too old or does not match CANN. Fall back to aclrtGetMemInfo. Please upgrade the driver to the matching version. (function operator())
+/vllm-workspace/vllm/vllm/triton_utils/dispatcher.py:207: FutureWarning: `torch.distributed.reduce_op` is deprecated, please use `torch.distributed.ReduceOp` instead
+  instance_dict = vars(value)
+/vllm-workspace/vllm/vllm/triton_utils/dispatcher.py:207: FutureWarning: `torch.distributed.reduce_op` is deprecated, please use `torch.distributed.ReduceOp` instead
+  instance_dict = vars(value)
+/vllm-workspace/vllm/vllm/triton_utils/dispatcher.py:207: FutureWarning: `torch.distributed.reduce_op` is deprecated, please use `torch.distributed.ReduceOp` instead
+  instance_dict = vars(value)
+/vllm-workspace/vllm/vllm/triton_utils/dispatcher.py:207: FutureWarning: `torch.distributed.reduce_op` is deprecated, please use `torch.distributed.ReduceOp` instead
+  instance_dict = vars(value)
+/vllm-workspace/vllm/vllm/triton_utils/dispatcher.py:207: FutureWarning: `torch.distributed.reduce_op` is deprecated, please use `torch.distributed.ReduceOp` instead
+  instance_dict = vars(value)
+(VllmWorker-2 pid=59912) WARNING 12-13 16:37:16 [cache.py:143] The kv-cache-dtype 'fp8' already exists and will be overwritten by handler <class 'vllm_ascend.core.kv_cache_dtype_handlers.Fp8AscendHandler'>.
+(VllmWorker-1 pid=59913) WARNING 12-13 16:37:16 [cache.py:143] The kv-cache-dtype 'fp8' already exists and will be overwritten by handler <class 'vllm_ascend.core.kv_cache_dtype_handlers.Fp8AscendHandler'>.
+(VllmWorker-3 pid=59914) WARNING 12-13 16:37:16 [cache.py:143] The kv-cache-dtype 'fp8' already exists and will be overwritten by handler <class 'vllm_ascend.core.kv_cache_dtype_handlers.Fp8AscendHandler'>.
+(VllmWorker-7 pid=59916) WARNING 12-13 16:37:16 [cache.py:143] The kv-cache-dtype 'fp8' already exists and will be overwritten by handler <class 'vllm_ascend.core.kv_cache_dtype_handlers.Fp8AscendHandler'>.
+(VllmWorker-5 pid=59917) WARNING 12-13 16:37:16 [cache.py:143] The kv-cache-dtype 'fp8' already exists and will be overwritten by handler <class 'vllm_ascend.core.kv_cache_dtype_handlers.Fp8AscendHandler'>.
+/vllm-workspace/vllm/vllm/triton_utils/dispatcher.py:207: FutureWarning: `torch.distributed.reduce_op` is deprecated, please use `torch.distributed.ReduceOp` instead
+  instance_dict = vars(value)
+/vllm-workspace/vllm/vllm/triton_utils/dispatcher.py:207: FutureWarning: `torch.distributed.reduce_op` is deprecated, please use `torch.distributed.ReduceOp` instead
+  instance_dict = vars(value)
+/vllm-workspace/vllm/vllm/triton_utils/dispatcher.py:207: FutureWarning: `torch.distributed.reduce_op` is deprecated, please use `torch.distributed.ReduceOp` instead
+  instance_dict = vars(value)
+(VllmWorker-6 pid=59918) WARNING 12-13 16:37:17 [cache.py:143] The kv-cache-dtype 'fp8' already exists and will be overwritten by handler <class 'vllm_ascend.core.kv_cache_dtype_handlers.Fp8AscendHandler'>.
+(VllmWorker-0 pid=59909) WARNING 12-13 16:37:17 [cache.py:143] The kv-cache-dtype 'fp8' already exists and will be overwritten by handler <class 'vllm_ascend.core.kv_cache_dtype_handlers.Fp8AscendHandler'>.
+(VllmWorker-4 pid=59915) WARNING 12-13 16:37:17 [cache.py:143] The kv-cache-dtype 'fp8' already exists and will be overwritten by handler <class 'vllm_ascend.core.kv_cache_dtype_handlers.Fp8AscendHandler'>.
+[W1213 16:37:18.317474618 OptionRegister.cpp:88] Warning: Current device only support allow_internal_format=False, the requested value True is invalid and has been reverted to False. (function operator())
+(VllmWorker-2 pid=59912) INFO 12-13 16:37:18 [worker_base.py:347] Injected <class 'model_smoke.run_llm_smoke.HeadProbe'> into <class 'vllm_ascend.worker.worker.NPUWorker'> for extended collective_rpc calls ['head_info']
+[W1213 16:37:18.329668132 OptionRegister.cpp:88] Warning: Current device only support allow_internal_format=False, the requested value True is invalid and has been reverted to False. (function operator())
+(VllmWorker-1 pid=59913) INFO 12-13 16:37:18 [worker_base.py:347] Injected <class 'model_smoke.run_llm_smoke.HeadProbe'> into <class 'vllm_ascend.worker.worker.NPUWorker'> for extended collective_rpc calls ['head_info']
+INFO 12-13 16:37:18 [logger.py:158] [vllm-ascend] - [ascend_log] applied level=INFO debug=[] modules={}
+(VllmWorker-2 pid=59912) INFO 12-13 16:37:18 [ascend_config.py:965] FlashComm1 is disabled. Using flashinfer_all2allv as the all2all backend.
+INFO 12-13 16:37:18 [logger.py:158] [vllm-ascend] - [ascend_log] applied level=INFO debug=[] modules={}
+(VllmWorker-1 pid=59913) INFO 12-13 16:37:18 [ascend_config.py:965] FlashComm1 is disabled. Using flashinfer_all2allv as the all2all backend.
+[W1213 16:37:18.424402355 OptionRegister.cpp:88] Warning: Current device only support allow_internal_format=False, the requested value True is invalid and has been reverted to False. (function operator())
+(VllmWorker-3 pid=59914) INFO 12-13 16:37:18 [worker_base.py:347] Injected <class 'model_smoke.run_llm_smoke.HeadProbe'> into <class 'vllm_ascend.worker.worker.NPUWorker'> for extended collective_rpc calls ['head_info']
+[W1213 16:37:18.479016815 OptionRegister.cpp:88] Warning: Current device only support allow_internal_format=False, the requested value True is invalid and has been reverted to False. (function operator())
+(VllmWorker-5 pid=59917) INFO 12-13 16:37:18 [worker_base.py:347] Injected <class 'model_smoke.run_llm_smoke.HeadProbe'> into <class 'vllm_ascend.worker.worker.NPUWorker'> for extended collective_rpc calls ['head_info']
+[W1213 16:37:18.489682317 OptionRegister.cpp:88] Warning: Current device only support allow_internal_format=False, the requested value True is invalid and has been reverted to False. (function operator())
+(VllmWorker-7 pid=59916) INFO 12-13 16:37:18 [worker_base.py:347] Injected <class 'model_smoke.run_llm_smoke.HeadProbe'> into <class 'vllm_ascend.worker.worker.NPUWorker'> for extended collective_rpc calls ['head_info']
+INFO 12-13 16:37:18 [logger.py:158] [vllm-ascend] - [ascend_log] applied level=INFO debug=[] modules={}
+(VllmWorker-3 pid=59914) INFO 12-13 16:37:18 [ascend_config.py:965] FlashComm1 is disabled. Using flashinfer_all2allv as the all2all backend.
+INFO 12-13 16:37:18 [logger.py:158] [vllm-ascend] - [ascend_log] applied level=INFO debug=[] modules={}
+(VllmWorker-5 pid=59917) INFO 12-13 16:37:18 [ascend_config.py:965] FlashComm1 is disabled. Using flashinfer_all2allv as the all2all backend.
+INFO 12-13 16:37:18 [logger.py:158] [vllm-ascend] - [ascend_log] applied level=INFO debug=[] modules={}
+(VllmWorker-7 pid=59916) INFO 12-13 16:37:18 [ascend_config.py:965] FlashComm1 is disabled. Using flashinfer_all2allv as the all2all backend.
+[W1213 16:37:18.055056215 OptionRegister.cpp:88] Warning: Current device only support allow_internal_format=False, the requested value True is invalid and has been reverted to False. (function operator())
+(VllmWorker-4 pid=59915) INFO 12-13 16:37:18 [worker_base.py:347] Injected <class 'model_smoke.run_llm_smoke.HeadProbe'> into <class 'vllm_ascend.worker.worker.NPUWorker'> for extended collective_rpc calls ['head_info']
+[W1213 16:37:18.083298597 OptionRegister.cpp:88] Warning: Current device only support allow_internal_format=False, the requested value True is invalid and has been reverted to False. (function operator())
+(VllmWorker-6 pid=59918) INFO 12-13 16:37:18 [worker_base.py:347] Injected <class 'model_smoke.run_llm_smoke.HeadProbe'> into <class 'vllm_ascend.worker.worker.NPUWorker'> for extended collective_rpc calls ['head_info']
+[W1213 16:37:18.102926155 OptionRegister.cpp:88] Warning: Current device only support allow_internal_format=False, the requested value True is invalid and has been reverted to False. (function operator())
+(VllmWorker-0 pid=59909) INFO 12-13 16:37:18 [worker_base.py:347] Injected <class 'model_smoke.run_llm_smoke.HeadProbe'> into <class 'vllm_ascend.worker.worker.NPUWorker'> for extended collective_rpc calls ['head_info']
+INFO 12-13 16:37:18 [logger.py:158] [vllm-ascend] - [ascend_log] applied level=INFO debug=[] modules={}
+(VllmWorker-4 pid=59915) INFO 12-13 16:37:18 [ascend_config.py:965] FlashComm1 is disabled. Using flashinfer_all2allv as the all2all backend.
+INFO 12-13 16:37:19 [logger.py:158] [vllm-ascend] - [ascend_log] applied level=INFO debug=[] modules={}
+(VllmWorker-6 pid=59918) INFO 12-13 16:37:19 [ascend_config.py:965] FlashComm1 is disabled. Using flashinfer_all2allv as the all2all backend.
+INFO 12-13 16:37:19 [logger.py:158] [vllm-ascend] - [ascend_log] applied level=INFO debug=[] modules={}
+(VllmWorker-0 pid=59909) INFO 12-13 16:37:19 [ascend_config.py:965] FlashComm1 is disabled. Using flashinfer_all2allv as the all2all backend.
+(Worker pid=59909) INFO 12-13 16:37:19 [parallel_state.py:1935] world_size=8 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_fc06af774c8d4a2a8a20946a71f1a164 backend=hccl
+(Worker pid=59912) INFO 12-13 16:37:20 [parallel_state.py:1935] world_size=8 rank=2 local_rank=2 distributed_init_method=file:///tmp/vllm_dist_fc06af774c8d4a2a8a20946a71f1a164 backend=hccl
+(Worker pid=59913) INFO 12-13 16:37:20 [parallel_state.py:1935] world_size=8 rank=1 local_rank=1 distributed_init_method=file:///tmp/vllm_dist_fc06af774c8d4a2a8a20946a71f1a164 backend=hccl
+(Worker pid=59914) INFO 12-13 16:37:20 [parallel_state.py:1935] world_size=8 rank=3 local_rank=3 distributed_init_method=file:///tmp/vllm_dist_fc06af774c8d4a2a8a20946a71f1a164 backend=hccl
+(Worker pid=59917) INFO 12-13 16:37:40 [parallel_state.py:1935] world_size=8 rank=5 local_rank=5 distributed_init_method=file:///tmp/vllm_dist_fc06af774c8d4a2a8a20946a71f1a164 backend=hccl
+(Worker pid=59916) INFO 12-13 16:37:40 [parallel_state.py:1935] world_size=8 rank=7 local_rank=7 distributed_init_method=file:///tmp/vllm_dist_fc06af774c8d4a2a8a20946a71f1a164 backend=hccl
+(Worker pid=59915) INFO 12-13 16:37:42 [parallel_state.py:1935] world_size=8 rank=4 local_rank=4 distributed_init_method=file:///tmp/vllm_dist_fc06af774c8d4a2a8a20946a71f1a164 backend=hccl
+(Worker pid=59918) INFO 12-13 16:37:42 [parallel_state.py:1935] world_size=8 rank=6 local_rank=6 distributed_init_method=file:///tmp/vllm_dist_fc06af774c8d4a2a8a20946a71f1a164 backend=hccl
+(Worker pid=59909) INFO 12-13 16:37:42 [parallel_state.py:2394] rank 0 in world size 8 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank 0, EPLB rank N/A
+(Worker pid=59909) INFO 12-13 16:37:42 [worker.py:682] Static kernel compilation is disabled. SuperKernel is disabled.
+(Worker pid=59909) INFO 12-13 16:37:42 [utils.py:195] Wrapping torch.cuda with torch.npu.
+INFO 12-13 16:37:42 [config.py:732] [vllm-ascend] [observability] - [runtime_config] worker leader persisted path=/home/s00910136/tilelang_adapt/TP_adapt_outdir/tests/runtime/config/runtime_config.json explicit_path=False (overwrote)
+INFO 12-13 16:37:42 [queue.py:78] [vllm-ascend] [observability] - [runtime_guard] action worker started name=runtime-guard-actions maxsize=64
+INFO 12-13 16:37:42 [bus_worker.py:109] [vllm-ascend] [observability] - [runtime_guard] bus worker started name=runtime-guard-bus
+INFO 12-13 16:37:42 [queue.py:78] [vllm-ascend] [observability] - [runtime_guard] action worker started name=runtime-guard-actions maxsize=64
+INFO 12-13 16:37:42 [bus_worker.py:109] [vllm-ascend] [observability] - [runtime_guard] bus worker started name=runtime-guard-bus
+INFO 12-13 16:37:42 [queue.py:78] [vllm-ascend] [observability] - [runtime_guard] action worker started name=runtime-guard-actions maxsize=64
+INFO 12-13 16:37:42 [bus_worker.py:109] [vllm-ascend] [observability] - [runtime_guard] bus worker started name=runtime-guard-bus
+INFO 12-13 16:37:42 [queue.py:78] [vllm-ascend] [observability] - [runtime_guard] action worker started name=runtime-guard-actions maxsize=64
+INFO 12-13 16:37:42 [bus_worker.py:109] [vllm-ascend] [observability] - [runtime_guard] bus worker started name=runtime-guard-bus
+INFO 12-13 16:37:42 [queue.py:78] [vllm-ascend] [observability] - [runtime_guard] action worker started name=runtime-guard-actions maxsize=64
+INFO 12-13 16:37:42 [bus_worker.py:109] [vllm-ascend] [observability] - [runtime_guard] bus worker started name=runtime-guard-bus
+INFO 12-13 16:37:42 [queue.py:78] [vllm-ascend] [observability] - [runtime_guard] action worker started name=runtime-guard-actions maxsize=64
+INFO 12-13 16:37:42 [bus_worker.py:109] [vllm-ascend] [observability] - [runtime_guard] bus worker started name=runtime-guard-bus
+INFO 12-13 16:37:42 [queue.py:78] [vllm-ascend] [observability] - [runtime_guard] action worker started name=runtime-guard-actions maxsize=64
+INFO 12-13 16:37:42 [bus_worker.py:109] [vllm-ascend] [observability] - [runtime_guard] bus worker started name=runtime-guard-bus
+INFO 12-13 16:37:42 [queue.py:78] [vllm-ascend] [observability] - [runtime_guard] action worker started name=runtime-guard-actions maxsize=64
+INFO 12-13 16:37:42 [bus_worker.py:109] [vllm-ascend] [observability] - [runtime_guard] bus worker started name=runtime-guard-bus
+(Worker_TP0 pid=59909) INFO 12-13 16:37:43 [model_runner.py:412] Loading model from scratch...
+(Worker_TP0 pid=59909) INFO 12-13 16:37:43 [decoder_replay_layers.py:209] Ascend MRV2 decoder bounded replay: layers 3-4 keep each prefill's last 128 tokens.
+(Worker_TP0 pid=59909) INFO 12-13 16:37:43 [base_loader.py:95] Initializing model took 0.269444 seconds
+(Worker_TP6 pid=59918) INFO 12-13 16:37:45 [model_runner.py:441] Model loading took 1.65 GiB memory and 2.390633 seconds
+(Worker_TP2 pid=59912) INFO 12-13 16:37:45 [model_runner.py:441] Model loading took 1.65 GiB memory and 2.427521 seconds
+(Worker_TP7 pid=59916) INFO 12-13 16:37:45 [model_runner.py:441] Model loading took 1.65 GiB memory and 2.444985 seconds
+(Worker_TP5 pid=59917) INFO 12-13 16:37:45 [model_runner.py:441] Model loading took 1.65 GiB memory and 2.460343 seconds
+(Worker_TP0 pid=59909) INFO 12-13 16:37:45 [model_runner.py:441] Model loading took 1.65 GiB memory and 2.498534 seconds
+(Worker_TP3 pid=59914) INFO 12-13 16:37:45 [model_runner.py:441] Model loading took 1.65 GiB memory and 2.579751 seconds
+(Worker_TP1 pid=59913) INFO 12-13 16:37:45 [model_runner.py:441] Model loading took 1.65 GiB memory and 2.602406 seconds
+(Worker_TP4 pid=59915) INFO 12-13 16:37:45 [model_runner.py:441] Model loading took 1.65 GiB memory and 2.639291 seconds
+(EngineCore pid=59872) INFO 12-13 16:37:45 [utils.py:419] Using LBNHC KV cache layout.
+[rank0]:[W1213 16:37:47.285283921 TensorFactories.cpp:406] Warning: Cannot create tensor with internal format while allow_internal_format=False, tensor will be created with base format. (function operator())
+[rank4]:[W1213 16:37:47.295520470 TensorFactories.cpp:406] Warning: Cannot create tensor with internal format while allow_internal_format=False, tensor will be created with base format. (function operator())
+[rank3]:[W1213 16:37:47.298011457 TensorFactories.cpp:406] Warning: Cannot create tensor with internal format while allow_internal_format=False, tensor will be created with base format. (function operator())
+[rank1]:[W1213 16:37:47.311326574 TensorFactories.cpp:406] Warning: Cannot create tensor with internal format while allow_internal_format=False, tensor will be created with base format. (function operator())
+[rank2]:[W1213 16:37:47.316650261 TensorFactories.cpp:406] Warning: Cannot create tensor with internal format while allow_internal_format=False, tensor will be created with base format. (function operator())
+[rank6]:[W1213 16:37:47.316894738 TensorFactories.cpp:406] Warning: Cannot create tensor with internal format while allow_internal_format=False, tensor will be created with base format. (function operator())
+[rank5]:[W1213 16:37:47.323871976 TensorFactories.cpp:406] Warning: Cannot create tensor with internal format while allow_internal_format=False, tensor will be created with base format. (function operator())
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83: FutureWarning: `torch.distributed.all_gather_into_tensor` is deprecated. Please use `torch.distributed.all_gather_single` instead.
+  return func(*args, **kwargs)
+[rank7]:[W1213 16:37:47.325768932 TensorFactories.cpp:406] Warning: Cannot create tensor with internal format while allow_internal_format=False, tensor will be created with base format. (function operator())
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83: FutureWarning: `torch.distributed.all_gather_into_tensor` is deprecated. Please use `torch.distributed.all_gather_single` instead.
+  return func(*args, **kwargs)
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83: FutureWarning: `torch.distributed.all_gather_into_tensor` is deprecated. Please use `torch.distributed.all_gather_single` instead.
+  return func(*args, **kwargs)
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83: FutureWarning: `torch.distributed.all_gather_into_tensor` is deprecated. Please use `torch.distributed.all_gather_single` instead.
+  return func(*args, **kwargs)
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83: FutureWarning: `torch.distributed.all_gather_into_tensor` is deprecated. Please use `torch.distributed.all_gather_single` instead.
+  return func(*args, **kwargs)
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83: FutureWarning: `torch.distributed.all_gather_into_tensor` is deprecated. Please use `torch.distributed.all_gather_single` instead.
+  return func(*args, **kwargs)
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83: FutureWarning: `torch.distributed.all_gather_into_tensor` is deprecated. Please use `torch.distributed.all_gather_single` instead.
+  return func(*args, **kwargs)
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83: FutureWarning: `torch.distributed.all_gather_into_tensor` is deprecated. Please use `torch.distributed.all_gather_single` instead.
+  return func(*args, **kwargs)
+(Worker_TP0 pid=59909) INFO 12-13 16:37:49 [worker.py:861] Available KV cache memory: 41.51 GiB
+(EngineCore pid=59872) INFO 12-13 16:37:49 [kv_cache_utils.py:1168] NPU KV cache size: 6,316,657 tokens, Maximum concurrency for 1,024 tokens per request: 6168.61x
+(EngineCore pid=59872) INFO 12-13 16:37:49 [kv_cache_utils.py:861] kv cache group sizes (128, 32, 128, 128, 128)
+(EngineCore pid=59872) INFO 12-13 16:37:49 [kv_cache_utils.py:862] kv lcm block sizes 128
+(Worker_TP7 pid=59916) INFO 12-13 16:37:49 [attn_utils.py:1611] Allocating unified KV cache: 44570337280 bytes
+(Worker_TP1 pid=59913) INFO 12-13 16:37:49 [attn_utils.py:1611] Allocating unified KV cache: 44570337280 bytes
+(Worker_TP6 pid=59918) INFO 12-13 16:37:49 [attn_utils.py:1611] Allocating unified KV cache: 44570337280 bytes
+(Worker_TP5 pid=59917) INFO 12-13 16:37:49 [attn_utils.py:1611] Allocating unified KV cache: 44570337280 bytes
+(Worker_TP2 pid=59912) INFO 12-13 16:37:49 [attn_utils.py:1611] Allocating unified KV cache: 44570337280 bytes
+(Worker_TP3 pid=59914) INFO 12-13 16:37:49 [attn_utils.py:1611] Allocating unified KV cache: 44570337280 bytes
+(Worker_TP0 pid=59909) INFO 12-13 16:37:49 [attn_utils.py:1611] Allocating unified KV cache: 44570337280 bytes
+(Worker_TP4 pid=59915) INFO 12-13 16:37:49 [attn_utils.py:1611] Allocating unified KV cache: 44570337280 bytes
+(Worker_TP2 pid=59912) INFO 12-13 16:37:56 [worker.py:1169] Free memory on device (79.18/79.72 GiB) on startup. Desired GPU memory utilization is (0.55, 43.85 GiB). Actual usage: 1.65 GiB for weights, 0.1 GiB for peak activation, 0.57 GiB for non-torch memory, 0.0 GiB for NPU graph memory. Replace gpu_memory_utilization with `--kv-cache-memory=44429046681` (41.38 GiB) to fit into requested memory, or `--kv-cache-memory=82365241856` (76.71 GiB) to fully utilize NPU free memory. Current KV cache memory: 41.52 GiB. After warmup: torch reserved memory 43.2 GiB, torch allocated memory 43.16 GiB.
+(Worker_TP2 pid=59912) INFO 12-13 16:37:56 [cpu_binding.py:800] CPU binding skipped: non-ARM CPU detected.
+(Worker_TP4 pid=59915) INFO 12-13 16:37:56 [worker.py:1169] Free memory on device (122.61/123.16 GiB) on startup. Desired GPU memory utilization is (0.55, 67.74 GiB). Actual usage: 1.65 GiB for weights, 0.1 GiB for peak activation, 0.57 GiB for non-torch memory, 0.0 GiB for NPU graph memory. Replace gpu_memory_utilization with `--kv-cache-memory=70082802585` (65.27 GiB) to fit into requested memory, or `--kv-cache-memory=129000311296` (120.14 GiB) to fully utilize NPU free memory. Current KV cache memory: 65.42 GiB. After warmup: torch reserved memory 43.2 GiB, torch allocated memory 43.16 GiB.
+(Worker_TP7 pid=59916) INFO 12-13 16:37:56 [worker.py:1169] Free memory on device (79.17/79.72 GiB) on startup. Desired GPU memory utilization is (0.55, 43.85 GiB). Actual usage: 1.65 GiB for weights, 0.1 GiB for peak activation, 0.57 GiB for non-torch memory, 0.0 GiB for NPU graph memory. Replace gpu_memory_utilization with `--kv-cache-memory=44428780441` (41.38 GiB) to fit into requested memory, or `--kv-cache-memory=82356013568` (76.7 GiB) to fully utilize NPU free memory. Current KV cache memory: 41.52 GiB. After warmup: torch reserved memory 43.2 GiB, torch allocated memory 43.16 GiB.
+(Worker_TP4 pid=59915) INFO 12-13 16:37:56 [cpu_binding.py:800] CPU binding skipped: non-ARM CPU detected.
+(Worker_TP6 pid=59918) INFO 12-13 16:37:56 [worker.py:1169] Free memory on device (107.17/107.72 GiB) on startup. Desired GPU memory utilization is (0.55, 59.24 GiB). Actual usage: 1.65 GiB for weights, 0.1 GiB for peak activation, 0.57 GiB for non-torch memory, 0.0 GiB for NPU graph memory. Replace gpu_memory_utilization with `--kv-cache-memory=60964212838` (56.78 GiB) to fit into requested memory, or `--kv-cache-memory=112426519040` (104.71 GiB) to fully utilize NPU free memory. Current KV cache memory: 56.92 GiB. After warmup: torch reserved memory 43.2 GiB, torch allocated memory 43.16 GiB.
+(Worker_TP7 pid=59916) INFO 12-13 16:37:56 [cpu_binding.py:800] CPU binding skipped: non-ARM CPU detected.
+(Worker_TP5 pid=59917) INFO 12-13 16:37:56 [worker.py:1169] Free memory on device (122.61/123.16 GiB) on startup. Desired GPU memory utilization is (0.55, 67.74 GiB). Actual usage: 1.65 GiB for weights, 0.1 GiB for peak activation, 0.57 GiB for non-torch memory, 0.0 GiB for NPU graph memory. Replace gpu_memory_utilization with `--kv-cache-memory=70081401753` (65.27 GiB) to fit into requested memory, or `--kv-cache-memory=128999533056` (120.14 GiB) to fully utilize NPU free memory. Current KV cache memory: 65.41 GiB. After warmup: torch reserved memory 43.2 GiB, torch allocated memory 43.16 GiB.
+(Worker_TP1 pid=59913) INFO 12-13 16:37:56 [worker.py:1169] Free memory on device (107.18/107.72 GiB) on startup. Desired GPU memory utilization is (0.55, 59.25 GiB). Actual usage: 1.65 GiB for weights, 0.1 GiB for peak activation, 0.57 GiB for non-torch memory, 0.0 GiB for NPU graph memory. Replace gpu_memory_utilization with `--kv-cache-memory=60964867379` (56.78 GiB) to fit into requested memory, or `--kv-cache-memory=112432376320` (104.71 GiB) to fully utilize NPU free memory. Current KV cache memory: 56.92 GiB. After warmup: torch reserved memory 43.2 GiB, torch allocated memory 43.16 GiB.
+(Worker_TP0 pid=59909) INFO 12-13 16:37:56 [worker.py:1169] Free memory on device (75.65/79.72 GiB) on startup. Desired GPU memory utilization is (0.55, 43.85 GiB). Actual usage: 1.65 GiB for weights, 0.1 GiB for peak activation, 0.59 GiB for non-torch memory, 0.0 GiB for NPU graph memory. Replace gpu_memory_utilization with `--kv-cache-memory=44413080473` (41.36 GiB) to fit into requested memory, or `--kv-cache-memory=78561085952` (73.17 GiB) to fully utilize NPU free memory. Current KV cache memory: 41.51 GiB. After warmup: torch reserved memory 43.2 GiB, torch allocated memory 43.16 GiB.
+(Worker_TP6 pid=59918) INFO 12-13 16:37:56 [cpu_binding.py:800] CPU binding skipped: non-ARM CPU detected.
+(Worker_TP3 pid=59914) INFO 12-13 16:37:56 [worker.py:1169] Free memory on device (79.18/79.72 GiB) on startup. Desired GPU memory utilization is (0.55, 43.85 GiB). Actual usage: 1.65 GiB for weights, 0.1 GiB for peak activation, 0.57 GiB for non-torch memory, 0.0 GiB for NPU graph memory. Replace gpu_memory_utilization with `--kv-cache-memory=44430107545` (41.38 GiB) to fit into requested memory, or `--kv-cache-memory=82366781952` (76.71 GiB) to fully utilize NPU free memory. Current KV cache memory: 41.53 GiB. After warmup: torch reserved memory 43.2 GiB, torch allocated memory 43.16 GiB.
+(Worker_TP5 pid=59917) INFO 12-13 16:37:56 [cpu_binding.py:800] CPU binding skipped: non-ARM CPU detected.
+(Worker_TP1 pid=59913) INFO 12-13 16:37:56 [cpu_binding.py:800] CPU binding skipped: non-ARM CPU detected.
+(Worker_TP0 pid=59909) INFO 12-13 16:37:56 [cpu_binding.py:800] CPU binding skipped: non-ARM CPU detected.
+(Worker_TP3 pid=59914) INFO 12-13 16:37:56 [cpu_binding.py:800] CPU binding skipped: non-ARM CPU detected.
+(EngineCore pid=59872) INFO 12-13 16:37:56 [core.py:458] init engine (profile, create kv cache, warmup model) took 10.88 s
+(EngineCore pid=59872) WARNING 12-13 16:37:57 [vllm.py:1709] Enforce eager set, disabling torch.compile, CUDAGraphs, and JIT kernel warmup. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none and --kernel_config.enable_jit_warmup=False
+(EngineCore pid=59872) WARNING 12-13 16:37:57 [vllm.py:1733] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+(EngineCore pid=59872) INFO 12-13 16:37:57 [kernel.py:517] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['native'])
+(EngineCore pid=59872) INFO 12-13 16:37:57 [vllm.py:1917] Cudagraph is disabled under eager mode
+(EngineCore pid=59872) INFO 12-13 16:37:57 [utils.py:232] No ModelSlim quantization signature detected from model files for "/home/s00910136/tilelang_adapt/TP_adapt_outdir/tests/model_smoke/minimal_model_bf16". To force a quantization method, pass "--quantization <method>" explicitly.
+(EngineCore pid=59872) INFO 12-13 16:37:57 [platform.py:1342] The timeout interval of the HCCL operator is 1836s. Timeout in seconds for execute_model RPC calls in multiprocessing must be greater than 1836s, Set VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS=3000
+(EngineCore pid=59872) INFO 12-13 16:37:57 [platform.py:1681] Compilation disabled, using eager mode by default
+[W1213 16:37:58.620270533 Module.cpp:237] Warning: AclrtGetDeviceInfo failed to get total global memory, error code is 507899. The possible cause is that the driver version is too old or does not match CANN. Fall back to aclrtGetMemInfo. Please upgrade the driver to the matching version. (function operator())
+(EngineCore pid=59872) INFO 12-13 16:37:59 [platform.py:2131] Set PYTORCH_NPU_ALLOC_CONF=expandable_segments:True
+(EngineCore pid=59872) INFO 12-13 16:37:59 [compilation.py:393] Enabled custom fusions: norm_quant, act_quant
+(MainProcess pid=59829) WARNING 12-13 16:37:59 [base.py:383] Chat template warmup failed
+(MainProcess pid=59829) WARNING 12-13 16:37:59 [base.py:383] Traceback (most recent call last):
+(MainProcess pid=59829) WARNING 12-13 16:37:59 [base.py:383]   File "/vllm-workspace/vllm/vllm/renderers/base.py", line 376, in warmup
+(MainProcess pid=59829) WARNING 12-13 16:37:59 [base.py:383]     self.render_chat([[{"role": "user", "content": "warmup"}]], chat_params)
+(MainProcess pid=59829) WARNING 12-13 16:37:59 [base.py:383]   File "/vllm-workspace/vllm/vllm/renderers/base.py", line 1357, in render_chat
+(MainProcess pid=59829) WARNING 12-13 16:37:59 [base.py:383]     self.render_messages(conversation, chat_params)
+(MainProcess pid=59829) WARNING 12-13 16:37:59 [base.py:383]   File "/vllm-workspace/vllm/vllm/renderers/deepseek_v4.py", line 85, in render_messages
+(MainProcess pid=59829) WARNING 12-13 16:37:59 [base.py:383]     rendered = self._apply_chat_template(
+(MainProcess pid=59829) WARNING 12-13 16:37:59 [base.py:383]                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+(MainProcess pid=59829) WARNING 12-13 16:37:59 [base.py:383]   File "/vllm-workspace/vllm/vllm/renderers/deepseek_v4.py", line 119, in _apply_chat_template
+(MainProcess pid=59829) WARNING 12-13 16:37:59 [base.py:383]     prompt_raw = self.get_tokenizer().apply_chat_template(*args, **kwargs)
+(MainProcess pid=59829) WARNING 12-13 16:37:59 [base.py:383]                  ^^^^^^^^^^^^^^^^^^^^
+(MainProcess pid=59829) WARNING 12-13 16:37:59 [base.py:383]   File "/vllm-workspace/vllm/vllm/renderers/base.py", line 220, in get_tokenizer
+(MainProcess pid=59829) WARNING 12-13 16:37:59 [base.py:383]     raise ValueError("Tokenizer not available when `skip_tokenizer_init=True`")
+(MainProcess pid=59829) WARNING 12-13 16:37:59 [base.py:383] ValueError: Tokenizer not available when `skip_tokenizer_init=True`
+[smoke] LLM constructed in 63.8s
+Rendering prompts:   0%|          | 0/2 [00:00<?, ?it/s](MainProcess pid=59829) WARNING 12-13 16:37:59 [base.py:446] Using None for EOS token id because tokenizer is not initialized
+Rendering prompts: 100%|██████████| 2/2 [00:00<00:00, 1161.05it/s]
+Processed prompts:   0%|          | 0/2 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83: FutureWarning: `torch.distributed.all_gather_into_tensor` is deprecated. Please use `torch.distributed.all_gather_single` instead.
+  return func(*args, **kwargs)
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83: FutureWarning: `torch.distributed.all_gather_into_tensor` is deprecated. Please use `torch.distributed.all_gather_single` instead.
+  return func(*args, **kwargs)
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83: FutureWarning: `torch.distributed.all_gather_into_tensor` is deprecated. Please use `torch.distributed.all_gather_single` instead.
+  return func(*args, **kwargs)
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83: FutureWarning: `torch.distributed.all_gather_into_tensor` is deprecated. Please use `torch.distributed.all_gather_single` instead.
+  return func(*args, **kwargs)
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83: FutureWarning: `torch.distributed.all_gather_into_tensor` is deprecated. Please use `torch.distributed.all_gather_single` instead.
+  return func(*args, **kwargs)
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83: FutureWarning: `torch.distributed.all_gather_into_tensor` is deprecated. Please use `torch.distributed.all_gather_single` instead.
+  return func(*args, **kwargs)
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83: FutureWarning: `torch.distributed.all_gather_into_tensor` is deprecated. Please use `torch.distributed.all_gather_single` instead.
+  return func(*args, **kwargs)
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83: FutureWarning: `torch.distributed.all_gather_into_tensor` is deprecated. Please use `torch.distributed.all_gather_single` instead.
+  return func(*args, **kwargs)
+Processed prompts:  50%|█████     | 1/2 [00:22<00:22, 22.32s/it, est. speed input: 0.22 toks/s, output: 0.09 toks/s]Processed prompts: 100%|██████████| 2/2 [00:22<00:00, 22.32s/it, est. speed input: 0.40 toks/s, output: 0.18 toks/s]Processed prompts: 100%|██████████| 2/2 [00:22<00:00, 11.17s/it, est. speed input: 0.40 toks/s, output: 0.18 toks/s]
+[smoke] generate done in 22.3s
+[smoke] prompt 0: generated [2042, 2042]
+[smoke] prompt 1: generated [3048, 3048]
+[smoke] head_info=[{"n_local_heads_attr": [8], "pinned_a5_num_heads": [], "pinned_classes": [], "rank": 0, "tp": 8}, {"n_local_heads_attr": [8], "pinned_a5_num_heads": [], "pinned_classes": [], "rank": 1, "tp": 8}, {"n_local_heads_attr": [8], "pinned_a5_num_heads": [], "pinned_classes": [], "rank": 2, "tp": 8}, {"n_local_heads_attr": [8], "pinned_a5_num_heads": [], "pinned_classes": [], "rank": 3, "tp": 8}, {"n_local_heads_attr": [8], "pinned_a5_num_heads": [], "pinned_classes": [], "rank": 4, "tp": 8}, {"n_local_heads_attr": [8], "pinned_a5_num_heads": [], "pinned_classes": [], "rank": 5, "tp": 8}, {"n_local_heads_attr": [8], "pinned_a5_num_heads": [], "pinned_classes": [], "rank": 6, "tp": 8}, {"n_local_heads_attr": [8], "pinned_a5_num_heads": [], "pinned_classes": [], "rank": 7, "tp": 8}]
+[smoke] PASS, wrote /home/s00910136/tilelang_adapt/TP_adapt_outdir/tests/model_smoke/smoke_result_tp8_heads.json
+(MainProcess pid=59829) INFO 12-13 16:38:22 [utils.py:628] [shutdown] Process manager: send sigterm to process EngineCore
+(EngineCore pid=59872) INFO 12-13 16:38:22 [core.py:1698] [shutdown] EngineCore: trigger received signal=SIGTERM
+(EngineCore pid=59872) INFO 12-13 16:38:22 [core.py:1889] [shutdown] EngineCore: start mode=abort timeout=0s
+(EngineCore pid=59872) INFO 12-13 16:38:22 [core.py:1920] [shutdown] EngineCore: request processing complete; starting resource teardown
+(EngineCore pid=59872) INFO 12-13 16:38:22 [core.py:1746] [shutdown] EngineCore: exiting busy loop
+(EngineCore pid=59872) INFO 12-13 16:38:22 [multiproc_executor.py:614] [shutdown] Executor: waiting for worker exit count=8
+(Worker_TP0 pid=59909) INFO 12-13 16:38:22 [multiproc_executor.py:978] Parent process exited, terminating worker queues
+(EngineCore pid=59872) WARNING 12-13 16:38:27 [multiproc_executor.py:626] [shutdown] Executor: workers still running after grace period; sending SIGTERM count=8
+(MainProcess pid=59829) WARNING 12-13 16:38:27 [utils.py:648] [shutdown] Process manager: force killing remaining processes count=1
+(MainProcess pid=59829) WARNING 12-13 16:38:27 [utils.py:653] [shutdown] Process manager: force killing remaining process EngineCore pid 59872
+(MainProcess pid=59829) WARNING 12-13 16:38:27 [system_utils.py:251] [shutdown] force killing sub process VLLM::Worker_TP0 pid 59909
+(MainProcess pid=59829) WARNING 12-13 16:38:27 [system_utils.py:251] [shutdown] force killing sub process VLLM::Worker_TP2 pid 59912
+(MainProcess pid=59829) WARNING 12-13 16:38:27 [system_utils.py:251] [shutdown] force killing sub process VLLM::Worker_TP1 pid 59913
+(MainProcess pid=59829) WARNING 12-13 16:38:27 [system_utils.py:251] [shutdown] force killing sub process VLLM::Worker_TP3 pid 59914
+(MainProcess pid=59829) WARNING 12-13 16:38:27 [system_utils.py:251] [shutdown] force killing sub process VLLM::Worker_TP4 pid 59915
+(MainProcess pid=59829) WARNING 12-13 16:38:27 [system_utils.py:251] [shutdown] force killing sub process VLLM::Worker_TP7 pid 59916
+(MainProcess pid=59829) WARNING 12-13 16:38:27 [system_utils.py:251] [shutdown] force killing sub process VLLM::Worker_TP5 pid 59917
+(MainProcess pid=59829) WARNING 12-13 16:38:27 [system_utils.py:251] [shutdown] force killing sub process VLLM::Worker_TP6 pid 59918
+(MainProcess pid=59829) WARNING 12-13 16:38:27 [system_utils.py:251] [shutdown] force killing sub process python3 pid 62984
+(MainProcess pid=59829) WARNING 12-13 16:38:27 [system_utils.py:251] [shutdown] force killing sub process python3 pid 62985
+(MainProcess pid=59829) WARNING 12-13 16:38:27 [system_utils.py:251] [shutdown] force killing sub process python3 pid 62983
+(MainProcess pid=59829) WARNING 12-13 16:38:27 [system_utils.py:251] [shutdown] force killing sub process python3 pid 62981
+(MainProcess pid=59829) WARNING 12-13 16:38:27 [system_utils.py:251] [shutdown] force killing sub process python3 pid 62978
+(MainProcess pid=59829) WARNING 12-13 16:38:27 [system_utils.py:251] [shutdown] force killing sub process python3 pid 62975
+(MainProcess pid=59829) WARNING 12-13 16:38:27 [system_utils.py:251] [shutdown] force killing sub process python3 pid 62986
+(MainProcess pid=59829) WARNING 12-13 16:38:27 [system_utils.py:251] [shutdown] force killing sub process python3 pid 62982
+/usr/local/python3.12.13/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 2 leaked shared_memory objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+EXIT=0

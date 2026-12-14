@@ -1,0 +1,4 @@
+2026-12-14 22:35:43  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:137): TileLang begins to compile kernel `row_head_attention` with `out_idx=[-2, -1]`
+2026-12-14 22:35:44  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:145): TileLang completes to compile kernel `row_head_attention`
+eager event ms 0.28366100788116455
+GRAPH PASS capture max 0.0 replay max 0.0

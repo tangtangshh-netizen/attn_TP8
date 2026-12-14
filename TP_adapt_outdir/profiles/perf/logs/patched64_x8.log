@@ -1,0 +1,49 @@
+[perf rank 6] ops=/usr/local/python3.12.13/lib/python3.12/site-packages/ops/__init__.py n1=64 device=npu:6 iters=30
+[perf rank 5] ops=/usr/local/python3.12.13/lib/python3.12/site-packages/ops/__init__.py n1=64 device=npu:5 iters=30
+[perf rank 3] ops=/usr/local/python3.12.13/lib/python3.12/site-packages/ops/__init__.py n1=64 device=npu:3 iters=30
+[perf rank 7] ops=/usr/local/python3.12.13/lib/python3.12/site-packages/ops/__init__.py n1=64 device=npu:7 iters=30
+[perf rank 0] ops=/usr/local/python3.12.13/lib/python3.12/site-packages/ops/__init__.py n1=64 device=npu:0 iters=30
+[perf rank 1] ops=/usr/local/python3.12.13/lib/python3.12/site-packages/ops/__init__.py n1=64 device=npu:1 iters=30
+[perf rank 2] ops=/usr/local/python3.12.13/lib/python3.12/site-packages/ops/__init__.py n1=64 device=npu:2 iters=30
+[perf rank 4] ops=/usr/local/python3.12.13/lib/python3.12/site-packages/ops/__init__.py n1=64 device=npu:4 iters=30
+[perf rank 6] b1_s1        T=  1 fd= 0 meta=0.029ms op=0.313ms combined=0.340ms
+[perf rank 7] b1_s1        T=  1 fd= 0 meta=0.032ms op=0.314ms combined=0.345ms
+[perf rank 1] b1_s1        T=  1 fd= 0 meta=0.031ms op=0.316ms combined=0.340ms
+[perf rank 0] b1_s1        T=  1 fd= 0 meta=0.030ms op=0.309ms combined=0.334ms
+[perf rank 5] b1_s1        T=  1 fd= 0 meta=0.032ms op=0.317ms combined=0.342ms
+[perf rank 3] b1_s1        T=  1 fd= 0 meta=0.030ms op=0.311ms combined=0.337ms
+[perf rank 2] b1_s1        T=  1 fd= 0 meta=0.037ms op=0.318ms combined=0.345ms
+[perf rank 6] b8_s1        T=  8 fd= 0 meta=0.030ms op=0.313ms combined=0.340ms
+[perf rank 4] b1_s1        T=  1 fd= 0 meta=0.028ms op=0.315ms combined=0.342ms
+[perf rank 7] b8_s1        T=  8 fd= 0 meta=0.030ms op=0.318ms combined=0.342ms
+[perf rank 1] b8_s1        T=  8 fd= 0 meta=0.030ms op=0.312ms combined=0.343ms
+[perf rank 0] b8_s1        T=  8 fd= 0 meta=0.033ms op=0.307ms combined=0.334ms
+[perf rank 5] b8_s1        T=  8 fd= 0 meta=0.031ms op=0.320ms combined=0.350ms
+[perf rank 3] b8_s1        T=  8 fd= 0 meta=0.036ms op=0.308ms combined=0.340ms
+[perf rank 2] b8_s1        T=  8 fd= 0 meta=0.037ms op=0.315ms combined=0.344ms
+[perf rank 4] b8_s1        T=  8 fd= 0 meta=0.033ms op=0.313ms combined=0.342ms
+[perf rank 6] b16_s6       T= 96 fd= 0 meta=0.030ms op=0.328ms combined=0.359ms
+[perf rank 1] b16_s6       T= 96 fd= 0 meta=0.031ms op=0.327ms combined=0.354ms
+[perf rank 7] b16_s6       T= 96 fd= 0 meta=0.026ms op=0.326ms combined=0.355ms
+[perf rank 0] b16_s6       T= 96 fd= 0 meta=0.030ms op=0.323ms combined=0.351ms
+[perf rank 6] fd_b1_s32    T= 32 fd=44 meta=0.030ms op=0.314ms combined=0.343ms
+[perf rank 6] wrote /home/s00910136/tilelang_adapt/TP_adapt_outdir/profiles/perf/results/patched64_x8_n164_rank6.json
+[perf rank 5] b16_s6       T= 96 fd= 0 meta=0.037ms op=0.323ms combined=0.353ms
+[perf rank 3] b16_s6       T= 96 fd= 0 meta=0.031ms op=0.324ms combined=0.355ms
+[perf rank 2] b16_s6       T= 96 fd= 0 meta=0.039ms op=0.323ms combined=0.354ms
+[perf rank 1] fd_b1_s32    T= 32 fd=44 meta=0.029ms op=0.312ms combined=0.343ms
+[perf rank 1] wrote /home/s00910136/tilelang_adapt/TP_adapt_outdir/profiles/perf/results/patched64_x8_n164_rank1.json
+[perf rank 7] fd_b1_s32    T= 32 fd=44 meta=0.026ms op=0.312ms combined=0.342ms
+[perf rank 7] wrote /home/s00910136/tilelang_adapt/TP_adapt_outdir/profiles/perf/results/patched64_x8_n164_rank7.json
+[perf rank 0] fd_b1_s32    T= 32 fd=44 meta=0.029ms op=0.309ms combined=0.337ms
+[perf rank 0] wrote /home/s00910136/tilelang_adapt/TP_adapt_outdir/profiles/perf/results/patched64_x8_n164_rank0.json
+[perf rank 5] fd_b1_s32    T= 32 fd=44 meta=0.042ms op=0.317ms combined=0.348ms
+[perf rank 5] wrote /home/s00910136/tilelang_adapt/TP_adapt_outdir/profiles/perf/results/patched64_x8_n164_rank5.json
+[perf rank 3] fd_b1_s32    T= 32 fd=44 meta=0.031ms op=0.311ms combined=0.340ms
+[perf rank 3] wrote /home/s00910136/tilelang_adapt/TP_adapt_outdir/profiles/perf/results/patched64_x8_n164_rank3.json
+[perf rank 4] b16_s6       T= 96 fd= 0 meta=0.033ms op=0.327ms combined=0.355ms
+[perf rank 2] fd_b1_s32    T= 32 fd=44 meta=0.038ms op=0.315ms combined=0.347ms
+[perf rank 2] wrote /home/s00910136/tilelang_adapt/TP_adapt_outdir/profiles/perf/results/patched64_x8_n164_rank2.json
+[perf rank 4] fd_b1_s32    T= 32 fd=44 meta=0.031ms op=0.315ms combined=0.344ms
+[perf rank 4] wrote /home/s00910136/tilelang_adapt/TP_adapt_outdir/profiles/perf/results/patched64_x8_n164_rank4.json
+EXIT=0

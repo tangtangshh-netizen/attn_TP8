@@ -1,0 +1,8 @@
+type: clause
+clause_id: PREC-1
+clause_title: 流水线数据依赖正确
+status: PASS
+group_name: G11
+rule_file: tilelang-perf.md
+canonical_id: tilelang-perf/PREC-1
+submission_key: G11::tilelang-perf/PREC-1

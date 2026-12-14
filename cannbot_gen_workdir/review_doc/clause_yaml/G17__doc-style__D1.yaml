@@ -1,0 +1,8 @@
+type: clause
+clause_id: D1
+clause_title: Markdown 结构完整
+status: PASS
+group_name: G17
+rule_file: doc-style.md
+canonical_id: doc-style/D1
+submission_key: G17::doc-style/D1

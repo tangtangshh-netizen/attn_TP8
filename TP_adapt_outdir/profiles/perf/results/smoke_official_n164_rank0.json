@@ -1,0 +1,39 @@
+{
+  "tag": "smoke_official",
+  "n1": 64,
+  "rank": 0,
+  "mode": "ORI_CMP_SPARSE",
+  "ops_file": "/home/s00910136/tilelang_adapt/TP_adapt_outdir/profiles/perf/official_site/ops/__init__.py",
+  "cases": {
+    "b1_s1": {
+      "B": 1,
+      "S1": 1,
+      "T1": 1,
+      "fd_used": 0,
+      "metadata": {
+        "n": 2,
+        "mean_ms": 0.0707044992595911,
+        "median_ms": 0.0707044992595911,
+        "p90_ms": 0.09800300002098083,
+        "min_ms": 0.04340599849820137,
+        "max_ms": 0.09800300002098083
+      },
+      "attention_op": {
+        "n": 2,
+        "mean_ms": 0.3402229994535446,
+        "median_ms": 0.3402229994535446,
+        "p90_ms": 0.34259000420570374,
+        "min_ms": 0.3378559947013855,
+        "max_ms": 0.34259000420570374
+      },
+      "combined": {
+        "n": 2,
+        "mean_ms": 0.3662649989128113,
+        "median_ms": 0.3662649989128113,
+        "p90_ms": 0.3731060028076172,
+        "min_ms": 0.35942399501800537,
+        "max_ms": 0.3731060028076172
+      }
+    }
+  }
+}
